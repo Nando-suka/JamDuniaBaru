@@ -19,8 +19,8 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
 
   private analogClockService = inject(AnalogClockService);
   private languageService = inject(LanguageService);
-  private animationFrameId: number | null = null;
   private updateIntervalId: ReturnType<typeof setInterval> | null = null;
+  private unsubscribeFrames: (() => void) | null = null;
   private motionPreference: MediaQueryList | null = null;
   private readonly onMotionPreferenceChange = () => this.configureUpdates();
 
@@ -68,14 +68,18 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Update clock hand positions
+   * Update clock hand positions (mutates in place to avoid per-frame allocation)
    */
   private updateClockHands(): void {
-    this.clockHandAngles = this.analogClockService.getClockHandAngles(this.time, this.timezone);
+    const angles = this.analogClockService.getClockHandAngles(this.time, this.timezone);
+    this.clockHandAngles.hour = angles.hour;
+    this.clockHandAngles.minute = angles.minute;
+    this.clockHandAngles.second = angles.second;
   }
 
   /**
-   * Start smooth animation loop
+   * Start updates. Normal motion shares a single rAF loop (owned by the service)
+   * across all clocks instead of running an independent 60 FPS loop per clock.
    */
   private configureUpdates(): void {
     this.stopUpdates();
@@ -93,19 +97,13 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const animate = () => {
-      this.updateClockHands();
-      this.animationFrameId = requestAnimationFrame(animate);
-    };
-    animate();
+    this.unsubscribeFrames = this.analogClockService.subscribeToFrames(() => this.updateClockHands());
   }
 
   private stopUpdates(): void {
-    if (this.animationFrameId !== null) {
-      if (typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(this.animationFrameId);
-      }
-      this.animationFrameId = null;
+    if (this.unsubscribeFrames) {
+      this.unsubscribeFrames();
+      this.unsubscribeFrames = null;
     }
     if (this.updateIntervalId !== null) {
       clearInterval(this.updateIntervalId);

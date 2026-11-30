@@ -22,6 +22,11 @@ export class AnalogClockService {
   private readonly twelveHourFormatters = new Map<string, Intl.DateTimeFormat>();
   private readonly resolvedTimeZones = new Map<string, string>();
 
+  // Shared animation-frame scheduler: one rAF loop drives every subscribed clock
+  // instead of each clock running its own 60 FPS loop.
+  private readonly frameSubscribers = new Set<() => void>();
+  private frameHandle: number | null = null;
+
   // Configuration signals
   clockConfig = signal<AnalogClockConfig>({
     showLabels: true,
@@ -32,13 +37,53 @@ export class AnalogClockService {
   });
 
   /**
+   * Subscribe a per-frame callback to the shared animation loop.
+   * @returns Unsubscribe function that also stops the loop when the last subscriber leaves.
+   */
+  subscribeToFrames(callback: () => void): () => void {
+    this.frameSubscribers.add(callback);
+    this.ensureFrameLoop();
+    return () => this.unsubscribeFromFrames(callback);
+  }
+
+  private ensureFrameLoop(): void {
+    if (this.frameHandle !== null || typeof requestAnimationFrame !== 'function') {
+      return;
+    }
+    const loop = () => {
+      this.frameHandle = requestAnimationFrame(loop);
+      for (const subscriber of Array.from(this.frameSubscribers)) {
+        subscriber();
+      }
+    };
+    this.frameHandle = requestAnimationFrame(loop);
+  }
+
+  private unsubscribeFromFrames(callback: () => void): void {
+    this.frameSubscribers.delete(callback);
+    if (this.frameSubscribers.size === 0) {
+      this.stopFrameLoop();
+    }
+  }
+
+  private stopFrameLoop(): void {
+    if (this.frameHandle !== null) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.frameHandle);
+      }
+      this.frameHandle = null;
+    }
+  }
+
+  /**
    * Calculate clock hand angles based on time
    * @param date Date to calculate from
    * @returns Object with hour, minute, second angles in degrees
    */
   getClockHandAngles(date: Date, timeZone = 'UTC'): ClockHandAngles {
-    const { hours, minutes, seconds } = this.getTimeParts(date, timeZone);
-    const milliseconds = date.getMilliseconds();
+    const safeDate = this.normalizeDate(date);
+    const { hours, minutes, seconds } = this.getTimeParts(safeDate, timeZone);
+    const milliseconds = safeDate.getMilliseconds();
 
     // Calculate smooth second hand angle (30 degrees per second + milliseconds)
     const secondAngle = (seconds + milliseconds / 1000) * 6; // 360 / 60 = 6 degrees per second
@@ -149,7 +194,8 @@ export class AnalogClockService {
    * Format time for display in analog clock
    */
   formatTimeForClock(date: Date, use24Hour: boolean, timeZone = 'UTC', locale = 'en-US'): string {
-    const { hours, minutes, seconds } = this.getTimeParts(date, timeZone);
+    const safeDate = this.normalizeDate(date);
+    const { hours, minutes, seconds } = this.getTimeParts(safeDate, timeZone);
 
     if (use24Hour) {
       return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
@@ -173,7 +219,7 @@ export class AnalogClockService {
         this.twelveHourFormatters.set(formatterKey, formatter);
       }
 
-      return formatter.format(date);
+      return formatter.format(safeDate);
     }
   }
 
@@ -182,8 +228,16 @@ export class AnalogClockService {
     return this.resolvedTimeZones.get(timeZone) ?? 'UTC';
   }
 
+  /**
+   * Normalize a Date so invalid input (e.g. new Date(NaN)) cannot throw
+   * inside Intl.formatToParts. Falls back to the Unix epoch deterministically.
+   */
+  private normalizeDate(date: Date): Date {
+    return date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date(0);
+  }
+
   private getTimeParts(date: Date, timeZone: string): { hours: number; minutes: number; seconds: number } {
-    const parts = this.getTimeFormatter(timeZone).formatToParts(date);
+    const parts = this.getTimeFormatter(timeZone).formatToParts(this.normalizeDate(date));
     const getPart = (type: 'hour' | 'minute' | 'second') =>
       Number(parts.find((part) => part.type === type)?.value ?? 0);
 
