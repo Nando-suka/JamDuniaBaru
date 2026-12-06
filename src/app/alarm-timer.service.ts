@@ -60,6 +60,15 @@ export class AlarmTimerService {
     }
   }
 
+  private generateId(): string {
+    const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+    if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+      return cryptoObj.randomUUID();
+    }
+    // Fallback for environments without crypto.randomUUID.
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
   addAlarm(
     time: string,
     label: string = 'Alarm',
@@ -70,7 +79,7 @@ export class AlarmTimerService {
     date?: string
   ): void {
     const alarm: Alarm = {
-      id: Date.now().toString(),
+      id: this.generateId(),
       time,
       label,
       repeat,

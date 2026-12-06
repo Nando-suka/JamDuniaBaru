@@ -6,17 +6,33 @@ import { FavoritesService } from './favorites.service';
 export class ClockPaginationService {
   readonly itemsToShow = signal(12);
   readonly isLoading = signal(false);
+  private loadMoreTimeout: ReturnType<typeof setTimeout> | null = null;
 
   loadMore(): void {
+    // Guard against overlapping loads while a request is already pending.
+    if (this.loadMoreTimeout !== null) {
+      return;
+    }
     this.isLoading.set(true);
-    setTimeout(() => {
+    this.loadMoreTimeout = setTimeout(() => {
+      this.loadMoreTimeout = null;
       this.itemsToShow.update((v) => v + 12);
       this.isLoading.set(false);
     }, 1000);
   }
 
   reset(): void {
+    this.cancelPending();
     this.itemsToShow.set(12);
+  }
+
+  /** Cancel any in-flight load and clear the loading flag (e.g. on component destroy). */
+  cancelPending(): void {
+    if (this.loadMoreTimeout !== null) {
+      clearTimeout(this.loadMoreTimeout);
+      this.loadMoreTimeout = null;
+    }
+    this.isLoading.set(false);
   }
 }
 
@@ -29,6 +45,7 @@ export class ClockViewPreferencesService {
   readonly recentlyAdded = signal<string | null>(null);
   readonly recentlyRemoved = signal<string | null>(null);
   readonly recentlyToggledTheme = signal(false);
+  private readonly animationTimers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor() {
     this.viewMode.set(this.getStoredViewMode());
@@ -45,17 +62,33 @@ export class ClockViewPreferencesService {
 
   triggerAddAnimation(cityName: string): void {
     this.recentlyAdded.set(cityName);
-    setTimeout(() => this.recentlyAdded.set(null), 1000);
+    this.scheduleAnimationReset(() => this.recentlyAdded.set(null), 1000);
   }
 
   triggerRemoveAnimation(cityName: string): void {
     this.recentlyRemoved.set(cityName);
-    setTimeout(() => this.recentlyRemoved.set(null), 1000);
+    this.scheduleAnimationReset(() => this.recentlyRemoved.set(null), 1000);
   }
 
   triggerThemeAnimation(): void {
     this.recentlyToggledTheme.set(true);
-    setTimeout(() => this.recentlyToggledTheme.set(false), 500);
+    this.scheduleAnimationReset(() => this.recentlyToggledTheme.set(false), 500);
+  }
+
+  private scheduleAnimationReset(reset: () => void, delay: number): void {
+    const handle = setTimeout(() => {
+      this.animationTimers.delete(handle);
+      reset();
+    }, delay);
+    this.animationTimers.add(handle);
+  }
+
+  /** Cancel all pending animation timers (e.g. on component destroy). */
+  cancelTimers(): void {
+    for (const handle of this.animationTimers) {
+      clearTimeout(handle);
+    }
+    this.animationTimers.clear();
   }
 
   private saveViewModeToStorage(mode: 'list' | 'grid' | 'compact'): void {
@@ -264,5 +297,11 @@ export class ClockFacade {
 
   getRecentlyToggledTheme() {
     return this.recentlyToggledTheme;
+  }
+
+  /** Cancel pending pagination/animation timers (call on component destroy). */
+  dispose(): void {
+    this.pagination.cancelPending();
+    this.viewPrefs.cancelTimers();
   }
 }

@@ -416,6 +416,7 @@ export class App implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.timer);
+    this.facade.dispose();
     if (this.actionFeedbackTimer) {
       clearTimeout(this.actionFeedbackTimer);
     }
