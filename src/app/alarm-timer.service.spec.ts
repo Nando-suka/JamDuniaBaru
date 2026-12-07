@@ -96,6 +96,32 @@ describe('AlarmTimerService', () => {
     }
   });
 
+  it('keeps persisted daily alarm without a date', () => {
+    localStorage.setItem(
+      'jam-dunia-alarms',
+      JSON.stringify([
+        { id: 'a1', time: '07:30', label: 'Morning', repeat: true, repeatDays: [], sound: 'chime', snoozeMinutes: 5, enabled: false },
+      ])
+    );
+
+    const svc = new AlarmTimerService();
+    expect(svc.alarms()).toHaveLength(1);
+    expect(svc.alarms()[0]).toMatchObject({ id: 'a1', time: '07:30', label: 'Morning', repeat: true });
+    expect(svc.alarms()[0].date).toBeUndefined();
+  });
+
+  it('still drops non-repeat alarm without a date', () => {
+    localStorage.setItem(
+      'jam-dunia-alarms',
+      JSON.stringify([
+        { id: 'a2', time: '07:30', label: 'One-time', repeat: false, repeatDays: [], sound: 'chime', snoozeMinutes: 5, enabled: false },
+      ])
+    );
+
+    const svc = new AlarmTimerService();
+    expect(svc.alarms()).toHaveLength(0);
+  });
+
   it('rejects invalid timer durations', () => {
     service.startTimer(0);
     service.startTimer(-5);

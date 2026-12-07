@@ -447,9 +447,13 @@ export class AlarmTimerService {
       if (!Array.isArray(repeatDays) || !repeatDays.every((day): day is AlarmDay => this.isValidAlarmDay(day))) continue;
       if (typeof sound !== 'string') continue;
       if (typeof snoozeMinutes !== 'number' || !Number.isInteger(snoozeMinutes) || snoozeMinutes < 1 || snoozeMinutes > 60) continue;
-      if (!this.isValidDate(date)) continue;
+      if (date !== undefined && date !== null && date !== '') {
+        if (!this.isValidDate(date)) continue;
+      } else if (!repeat) {
+        continue;
+      }
 
-      valid.push({ id, time, label, repeat, repeatDays, sound, snoozeMinutes, date, enabled });
+      valid.push({ id, time, label, repeat, repeatDays, sound, snoozeMinutes, date: typeof date === 'string' ? date : undefined, enabled });
     }
     return valid;
   }

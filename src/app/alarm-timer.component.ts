@@ -425,7 +425,7 @@ export class AlarmTimerComponent {
   }
 
   resumeTimer(): void {
-    const timer = this.activeTimer();
+    const timer = this.activeTimers()[0] ?? null;
     if (timer) {
       this.alarmTimerService.resumeTimer(timer.id);
       this.toastService.info(this.dict().timerResumed);
