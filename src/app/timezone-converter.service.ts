@@ -1,5 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { City, getCityTimeZone } from './search.service';
+import { City, getCityTimeZone, CITY_TIME_ZONES } from './search.service';
 
 const TIMEZONE_CONVERTER_STORAGE_KEY = 'jam-dunia-timezone-converter';
 
@@ -250,7 +250,7 @@ export class TimezoneConverterService {
     if (!result) return '';
 
     const diff = result.offsetDifference;
-    const sign = diff >= 0 ? '+' : '';
+    const sign = diff < 0 ? '-' : '+';
     const totalMinutes = Math.round(Math.abs(diff) * 60);
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
@@ -341,11 +341,26 @@ export class TimezoneConverterService {
     const inputDate = value['inputDate'];
     const useCurrentTime = value['useCurrentTime'];
 
-    const isCity = (item: unknown): item is City =>
-      this.hasCityShape(item) &&
-      typeof item.name === 'string' &&
-      typeof item.lat === 'number' &&
-      typeof item.lon === 'number';
+    const isCity = (item: unknown): item is City => {
+      if (!this.hasCityShape(item)) return false;
+      const record = item as Record<string, unknown>;
+      if (typeof record['name'] !== 'string') return false;
+      if (typeof record['lat'] !== 'number' || !Number.isFinite(record['lat'])) return false;
+      if (typeof record['lon'] !== 'number' || !Number.isFinite(record['lon'])) return false;
+
+      const tz =
+        typeof record['timeZone'] === 'string'
+          ? record['timeZone']
+          : CITY_TIME_ZONES[record['name'] as string];
+
+      if (typeof tz !== 'string') return false;
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: tz });
+      } catch {
+        return false;
+      }
+      return true;
+    };
 
     return (
       (fromCity === null || isCity(fromCity)) &&

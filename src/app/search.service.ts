@@ -7,7 +7,7 @@ export interface City {
   timeZone?: string;
 }
 
-const CITY_TIME_ZONES: Record<string, string> = {
+export const CITY_TIME_ZONES: Record<string, string> = {
   Honolulu: 'Pacific/Honolulu',
   Anchorage: 'America/Anchorage',
   'Los Angeles': 'America/Los_Angeles',
