@@ -45,7 +45,7 @@ export class ClockViewPreferencesService {
   readonly recentlyAdded = signal<string | null>(null);
   readonly recentlyRemoved = signal<string | null>(null);
   readonly recentlyToggledTheme = signal(false);
-  private readonly animationTimers = new Set<ReturnType<typeof setTimeout>>();
+  private readonly animationTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
     this.viewMode.set(this.getStoredViewMode());
@@ -62,30 +62,34 @@ export class ClockViewPreferencesService {
 
   triggerAddAnimation(cityName: string): void {
     this.recentlyAdded.set(cityName);
-    this.scheduleAnimationReset(() => this.recentlyAdded.set(null), 1000);
+    this.scheduleAnimationReset('added', () => this.recentlyAdded.set(null), 1000);
   }
 
   triggerRemoveAnimation(cityName: string): void {
     this.recentlyRemoved.set(cityName);
-    this.scheduleAnimationReset(() => this.recentlyRemoved.set(null), 1000);
+    this.scheduleAnimationReset('removed', () => this.recentlyRemoved.set(null), 1000);
   }
 
   triggerThemeAnimation(): void {
     this.recentlyToggledTheme.set(true);
-    this.scheduleAnimationReset(() => this.recentlyToggledTheme.set(false), 500);
+    this.scheduleAnimationReset('theme', () => this.recentlyToggledTheme.set(false), 500);
   }
 
-  private scheduleAnimationReset(reset: () => void, delay: number): void {
+  private scheduleAnimationReset(key: string, reset: () => void, delay: number): void {
+    const existing = this.animationTimers.get(key);
+    if (existing) {
+      clearTimeout(existing);
+    }
     const handle = setTimeout(() => {
-      this.animationTimers.delete(handle);
+      this.animationTimers.delete(key);
       reset();
     }, delay);
-    this.animationTimers.add(handle);
+    this.animationTimers.set(key, handle);
   }
 
   /** Cancel all pending animation timers (e.g. on component destroy). */
   cancelTimers(): void {
-    for (const handle of this.animationTimers) {
+    for (const handle of this.animationTimers.values()) {
       clearTimeout(handle);
     }
     this.animationTimers.clear();

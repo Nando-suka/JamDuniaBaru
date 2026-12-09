@@ -40,24 +40,24 @@ export class AlarmTimerComponent {
   snoozeMinutes = signal(5);
 
   hasSelectedDays = computed(() => this.repeatDays().length > 0);
-  alarmTimeError = computed(() => (this.alarmTime() ? '' : 'Pilih waktu alarm.'));
+  alarmTimeError = computed(() => (this.alarmTime() ? '' : this.dict().alarmTimeRequired));
   alarmLabelError = computed(() => {
     const label = this.alarmLabel().trim();
-    if (!label) return 'Masukkan nama alarm.';
-    if (label.length > 60) return 'Nama alarm maksimal 60 karakter.';
+    if (!label) return this.dict().alarmNameRequired;
+    if (label.length > 60) return this.dict().alarmNameTooLong;
     return '';
   });
   alarmDateError = computed(() => {
     if (this.repeatMode() !== 'never') return '';
-    if (!this.alarmDate()) return 'Pilih tanggal alarm.';
-    return this.alarmDate() < this.getTodayDate() ? 'Tanggal tidak boleh sebelum hari ini.' : '';
+    if (!this.alarmDate()) return this.dict().alarmDateRequired;
+    return this.alarmDate() < this.getTodayDate() ? this.dict().alarmDatePast : '';
   });
   snoozeError = computed(() =>
     Number.isInteger(this.snoozeMinutes()) &&
     this.snoozeMinutes() >= 1 &&
     this.snoozeMinutes() <= 60
       ? ''
-      : 'Snooze harus antara 1 dan 60 menit.'
+      : this.dict().snoozeRange
   );
   alarmFormInvalid = computed(
     () =>
@@ -95,12 +95,12 @@ export class AlarmTimerComponent {
   );
   timerLabelError = computed(() => {
     const label = this.timerLabel().trim();
-    if (!label) return 'Masukkan nama timer.';
-    if (label.length > 60) return 'Nama timer maksimal 60 karakter.';
+    if (!label) return this.dict().timerNameRequired;
+    if (label.length > 60) return this.dict().timerNameTooLong;
     return '';
   });
   timerDurationError = computed(() =>
-    this.timerDuration() > 0 ? '' : 'Durasi timer harus lebih dari 0 detik.'
+    this.timerDuration() > 0 ? '' : this.dict().timerDurationRequired
   );
   timerInputError = computed(() =>
     [this.timerHours(), this.timerMinutes(), this.timerSeconds()].some(
@@ -109,7 +109,7 @@ export class AlarmTimerComponent {
     this.timerHours() > 23 ||
     this.timerMinutes() > 59 ||
     this.timerSeconds() > 59
-      ? 'Masukkan jam, menit, dan detik yang valid.'
+      ? this.dict().timerInputInvalid
       : ''
   );
   timerFormInvalid = computed(
