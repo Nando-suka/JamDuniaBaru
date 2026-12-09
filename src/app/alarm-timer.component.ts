@@ -178,9 +178,7 @@ export class AlarmTimerComponent {
     );
   };
 
-  get activeTimer() {
-    return () => (this.activeTimers().length > 0 ? this.activeTimers()[0] : null);
-  }
+  activeTimer = computed(() => (this.activeTimers().length > 0 ? this.activeTimers()[0] : null));
 
   openAlarmModal(): void {
     this.focusReturnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
