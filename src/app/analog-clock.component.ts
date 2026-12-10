@@ -85,6 +85,10 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
     this.stopUpdates();
     this.updateClockHands();
 
+    if (typeof window === 'undefined') {
+      return;
+    }
+
     if (this.motionPreference?.matches) {
       this.updateIntervalId = setInterval(() => this.updateClockHands(), 1000);
       return;

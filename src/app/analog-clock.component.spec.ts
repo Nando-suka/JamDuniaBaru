@@ -107,6 +107,28 @@ describe('AnalogClockComponent motion scheduling', () => {
     expect(updateSpy).toHaveBeenCalledTimes(2);
   });
 
+  it('uses stable accessible labels and pressed state for clock controls', () => {
+    fixture.detectChanges();
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('.clock-controls button')
+    ) as HTMLButtonElement[];
+    const [design, size, seconds, labels] = buttons;
+
+    expect(design.getAttribute('aria-label')).toBe('Change clock design');
+    expect(design.hasAttribute('aria-pressed')).toBe(false);
+    expect(size.getAttribute('aria-label')).toBe('Change clock size');
+    expect(size.hasAttribute('aria-pressed')).toBe(false);
+    expect(seconds.getAttribute('aria-label')).toBe('Seconds hand');
+    expect(seconds.getAttribute('aria-pressed')).toBe('true');
+    expect(labels.getAttribute('aria-label')).toBe('Hour labels');
+    expect(labels.getAttribute('aria-pressed')).toBe('true');
+
+    seconds.click();
+    fixture.detectChanges();
+    expect(seconds.getAttribute('aria-label')).toBe('Seconds hand');
+    expect(seconds.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('switches from interval to frame loop when reduced motion changes at runtime', () => {
     motionPreference = { ...motionPreference, matches: true } as MediaQueryList;
     vi.useFakeTimers();

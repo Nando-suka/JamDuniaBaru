@@ -63,7 +63,7 @@
     <button
       class="control-btn"
       (click)="toggleDesign()"
-      [attr.aria-label]="'Change clock design. Current design: ' + clockConfig().design"
+      aria-label="Change clock design"
       [title]="'Current design: ' + clockConfig().design"
     >
       <span aria-hidden="true">🎨</span> Design
@@ -71,7 +71,7 @@
     <button
       class="control-btn"
       (click)="toggleSize()"
-      [attr.aria-label]="'Change clock size. Current size: ' + clockConfig().size"
+      aria-label="Change clock size"
       [title]="'Current size: ' + clockConfig().size"
     >
       <span aria-hidden="true">📏</span> Size
@@ -80,7 +80,7 @@
       class="control-btn"
       (click)="toggleSeconds()"
       [attr.aria-pressed]="clockConfig().showSeconds"
-      [attr.aria-label]="clockConfig().showSeconds ? 'Hide seconds hand' : 'Show seconds hand'"
+      aria-label="Seconds hand"
       [title]="clockConfig().showSeconds ? 'Hide seconds' : 'Show seconds'"
     >
       @if (clockConfig().showSeconds) { <span aria-hidden="true">✓</span> }
@@ -90,7 +90,7 @@
       class="control-btn"
       (click)="toggleLabels()"
       [attr.aria-pressed]="clockConfig().showLabels"
-      [attr.aria-label]="clockConfig().showLabels ? 'Hide hour labels' : 'Show hour labels'"
+      aria-label="Hour labels"
       [title]="clockConfig().showLabels ? 'Hide labels' : 'Show labels'"
     >
       @if (clockConfig().showLabels) { <span aria-hidden="true">✓</span> }
