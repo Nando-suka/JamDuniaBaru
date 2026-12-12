@@ -45,7 +45,9 @@ export class ClockViewPreferencesService {
   readonly recentlyAdded = signal<string | null>(null);
   readonly recentlyRemoved = signal<string | null>(null);
   readonly recentlyToggledTheme = signal(false);
-  private readonly animationTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private recentlyAddedTimeout: ReturnType<typeof setTimeout> | null = null;
+  private recentlyRemovedTimeout: ReturnType<typeof setTimeout> | null = null;
+  private recentlyToggledThemeTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     this.viewMode.set(this.getStoredViewMode());
@@ -62,37 +64,51 @@ export class ClockViewPreferencesService {
 
   triggerAddAnimation(cityName: string): void {
     this.recentlyAdded.set(cityName);
-    this.scheduleAnimationReset('added', () => this.recentlyAdded.set(null), 1000);
+    if (this.recentlyAddedTimeout !== null) {
+      clearTimeout(this.recentlyAddedTimeout);
+    }
+    this.recentlyAddedTimeout = setTimeout(() => {
+      this.recentlyAddedTimeout = null;
+      this.recentlyAdded.set(null);
+    }, 1000);
   }
 
   triggerRemoveAnimation(cityName: string): void {
     this.recentlyRemoved.set(cityName);
-    this.scheduleAnimationReset('removed', () => this.recentlyRemoved.set(null), 1000);
+    if (this.recentlyRemovedTimeout !== null) {
+      clearTimeout(this.recentlyRemovedTimeout);
+    }
+    this.recentlyRemovedTimeout = setTimeout(() => {
+      this.recentlyRemovedTimeout = null;
+      this.recentlyRemoved.set(null);
+    }, 1000);
   }
 
   triggerThemeAnimation(): void {
     this.recentlyToggledTheme.set(true);
-    this.scheduleAnimationReset('theme', () => this.recentlyToggledTheme.set(false), 500);
-  }
-
-  private scheduleAnimationReset(key: string, reset: () => void, delay: number): void {
-    const existing = this.animationTimers.get(key);
-    if (existing) {
-      clearTimeout(existing);
+    if (this.recentlyToggledThemeTimeout !== null) {
+      clearTimeout(this.recentlyToggledThemeTimeout);
     }
-    const handle = setTimeout(() => {
-      this.animationTimers.delete(key);
-      reset();
-    }, delay);
-    this.animationTimers.set(key, handle);
+    this.recentlyToggledThemeTimeout = setTimeout(() => {
+      this.recentlyToggledThemeTimeout = null;
+      this.recentlyToggledTheme.set(false);
+    }, 500);
   }
 
   /** Cancel all pending animation timers (e.g. on component destroy). */
   cancelTimers(): void {
-    for (const handle of this.animationTimers.values()) {
-      clearTimeout(handle);
+    if (this.recentlyAddedTimeout !== null) {
+      clearTimeout(this.recentlyAddedTimeout);
+      this.recentlyAddedTimeout = null;
     }
-    this.animationTimers.clear();
+    if (this.recentlyRemovedTimeout !== null) {
+      clearTimeout(this.recentlyRemovedTimeout);
+      this.recentlyRemovedTimeout = null;
+    }
+    if (this.recentlyToggledThemeTimeout !== null) {
+      clearTimeout(this.recentlyToggledThemeTimeout);
+      this.recentlyToggledThemeTimeout = null;
+    }
   }
 
   private saveViewModeToStorage(mode: 'list' | 'grid' | 'compact'): void {

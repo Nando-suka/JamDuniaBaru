@@ -178,7 +178,7 @@ export class AlarmTimerComponent {
     );
   };
 
-  activeTimer = computed(() => (this.activeTimers().length > 0 ? this.activeTimers()[0] : null));
+  activeTimer = computed(() => this.activeTimers()[0] ?? null);
 
   openAlarmModal(): void {
     this.focusReturnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -407,7 +407,7 @@ export class AlarmTimerComponent {
   }
 
   stopTimer(): void {
-    const timer = this.activeTimers().length > 0 ? this.activeTimers()[0] : null;
+    const timer = this.activeTimer();
     if (timer) {
       this.alarmTimerService.stopTimer(timer.id);
       this.toastService.info(this.dict().timerStopped);
@@ -415,7 +415,7 @@ export class AlarmTimerComponent {
   }
 
   pauseTimer(): void {
-    const timer = this.activeTimers().length > 0 ? this.activeTimers()[0] : null;
+    const timer = this.activeTimer();
     if (timer) {
       this.alarmTimerService.pauseTimer(timer.id);
       this.toastService.info(this.dict().timerPaused);
@@ -423,7 +423,7 @@ export class AlarmTimerComponent {
   }
 
   resumeTimer(): void {
-    const timer = this.activeTimers()[0] ?? null;
+    const timer = this.activeTimer();
     if (timer) {
       this.alarmTimerService.resumeTimer(timer.id);
       this.toastService.info(this.dict().timerResumed);
