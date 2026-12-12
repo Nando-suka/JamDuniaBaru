@@ -152,7 +152,7 @@ export class ClockFacade {
   readonly recentlyToggledTheme = this.viewPrefs.recentlyToggledTheme;
 
   // ===== DATA SOURCE =====
-  private locations: City[] = [
+  private readonly locations: City[] = [
     { name: 'Honolulu', lat: 21.3069, lon: -157.8583 }, // Hawaii, AS
     { name: 'Anchorage', lat: 61.2181, lon: -149.9003 }, // Alaska, AS
     { name: 'Los Angeles', lat: 34.0522, lon: -118.2437 }, // Pantai Barat AS (PST)
@@ -264,9 +264,10 @@ export class ClockFacade {
     return this.favoritesService.getFavoritesCount();
   }
 
-  // Get all locations (raw array) for timezone converter
+  // Get all locations for the timezone converter. Return copies so callers
+  // cannot mutate the facade's internal list or timezone data.
   getAllLocations(): City[] {
-    return this.locations;
+    return this.locations.map((city) => ({ ...city }));
   }
 
   isFavorite(city: City) {

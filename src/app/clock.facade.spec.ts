@@ -1,5 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ClockViewPreferencesService } from './clock.facade';
+import { ClockFacade, ClockViewPreferencesService } from './clock.facade';
 
 describe('ClockViewPreferencesService animation resets', () => {
   let service: ClockViewPreferencesService;
@@ -57,5 +58,45 @@ describe('ClockViewPreferencesService animation resets', () => {
 
     vi.advanceTimersByTime(500);
     expect(service.recentlyAdded()).toBeNull();
+  });
+});
+
+describe('ClockFacade locations', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn(() => null),
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+      clear: vi.fn(),
+    });
+    TestBed.configureTestingModule({});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns copies that cannot mutate the internal location list', () => {
+    const facade = TestBed.inject(ClockFacade);
+    const returned = facade.getAllLocations();
+    const originalLength = returned.length;
+    const originalFirst = returned[0]!;
+    const originalName = originalFirst.name;
+    const originalTimeZone = originalFirst.timeZone;
+
+    returned[0]!.name = 'Mutated City';
+    returned[0]!.timeZone = 'Invalid/Zone';
+    returned.pop();
+    returned.push({ name: 'Injected City', lat: 0, lon: 0, timeZone: 'UTC' });
+
+    const nextReturned = facade.getAllLocations();
+    expect(nextReturned).not.toBe(returned);
+    expect(nextReturned[0]).not.toBe(originalFirst);
+    expect(nextReturned).toHaveLength(originalLength);
+    expect(nextReturned[0]).toMatchObject({
+      name: originalName,
+      timeZone: originalTimeZone,
+    });
+    expect(facade.filteredLocations()[0]?.timeZone).toBe('Pacific/Honolulu');
   });
 });

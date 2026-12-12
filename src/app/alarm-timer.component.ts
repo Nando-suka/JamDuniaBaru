@@ -262,7 +262,7 @@ export class AlarmTimerComponent {
 
     if (suggestion === 'in-5-minutes') {
       target.setMinutes(target.getMinutes() + 5);
-      if (target.getSeconds() > 0) target.setMinutes(target.getMinutes() + 1);
+      target.setSeconds(0, 0);
       this.alarmLabel.set('Pengingat singkat');
     } else if (suggestion === 'tomorrow-morning') {
       target.setDate(target.getDate() + 1);
