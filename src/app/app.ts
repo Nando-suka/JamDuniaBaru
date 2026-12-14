@@ -10,7 +10,6 @@ import { AlarmTimerComponent } from './alarm-timer.component';
 import { TimezoneConverterComponent } from './timezone-converter.component';
 import { AnalogClockComponent } from './analog-clock.component';
 
-
 // com[nent intialixe and simple app]
 @Component({
   selector: 'app-root',
@@ -186,7 +185,9 @@ export class App implements OnInit, OnDestroy {
         clearTimeout(this.scrollLabelTimer);
       }
       this.scrollLabelTimer = setTimeout(() => this.scrollLabelVisible.set(false), 1400);
-    } catch {}
+    } catch {
+      // Ignore announcement errors; scrolling still proceeds below.
+    }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -213,7 +214,8 @@ export class App implements OnInit, OnDestroy {
   toggleToolsSheet(): void {
     const willOpen = !this.showToolsSheet();
     if (willOpen) {
-      this.focusReturnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      this.focusReturnTarget =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       document.addEventListener('focusin', this.onToolsSheetFocusIn, true);
     } else {
       document.removeEventListener('focusin', this.onToolsSheetFocusIn, true);
@@ -244,8 +246,13 @@ export class App implements OnInit, OnDestroy {
 
     const modal = event.currentTarget as HTMLElement;
     const focusable = Array.from(
-      modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-    ).filter((element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true');
+      modal.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter(
+      (element) =>
+        !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true'
+    );
 
     if (!focusable.length) {
       event.preventDefault();
@@ -264,7 +271,9 @@ export class App implements OnInit, OnDestroy {
   }
 
   private focusFirstToolButton(): void {
-    const button = document.querySelector<HTMLButtonElement>('#mobile-tools-sheet .mobile-tool-btn');
+    const button = document.querySelector<HTMLButtonElement>(
+      '#mobile-tools-sheet .mobile-tool-btn'
+    );
     button?.focus();
   }
 
@@ -274,7 +283,9 @@ export class App implements OnInit, OnDestroy {
     target?.focus();
   }
 
-  handleToolAction(action: 'format' | 'favorites' | 'theme' | 'alarm' | 'converter' | 'map' | 'view'): void {
+  handleToolAction(
+    action: 'format' | 'favorites' | 'theme' | 'alarm' | 'converter' | 'map' | 'view'
+  ): void {
     switch (action) {
       case 'format':
         this.toggleTimeFormat();

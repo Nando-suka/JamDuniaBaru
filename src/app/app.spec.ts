@@ -12,6 +12,25 @@ describe('App', () => {
   let fixture: any;
 
   beforeEach(async () => {
+    // Install a complete in-memory storage stub before Angular creates any
+    // services (e.g. ThemeService reads localStorage during construction).
+    const storage = new Map<string, string>();
+    const fakeLocalStorage = {
+      getItem: vi.fn((key: string) => storage.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        storage.set(key, String(value));
+      }),
+      removeItem: vi.fn((key: string) => {
+        storage.delete(key);
+      }),
+      clear: vi.fn(() => storage.clear()),
+      key: vi.fn((index: number) => Array.from(storage.keys())[index] ?? null),
+      get length() {
+        return storage.size;
+      },
+    };
+    vi.stubGlobal('localStorage', fakeLocalStorage);
+
     await TestBed.configureTestingModule({
       imports: [App],
     }).compileComponents();
@@ -19,8 +38,10 @@ describe('App', () => {
   });
 
   afterEach(() => {
-    fixture.destroy();
+    fixture?.destroy();
+    fixture = undefined;
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('should create the app', () => {
@@ -54,7 +75,9 @@ describe('App', () => {
       fixture.detectChanges();
 
       const visibleStatus = fixture.nativeElement.querySelector('.clock-status') as HTMLElement;
-      const liveStatus = fixture.nativeElement.querySelector('.clock-status + .visually-hidden') as HTMLElement;
+      const liveStatus = fixture.nativeElement.querySelector(
+        '.clock-status + .visually-hidden'
+      ) as HTMLElement;
       expect(visibleStatus.textContent).toContain('Local time now:');
       expect(visibleStatus.textContent).not.toContain('Last updated:');
       expect(visibleStatus.hasAttribute('aria-live')).toBe(false);
@@ -104,9 +127,11 @@ describe('App', () => {
   it('reuses city time formatters for repeated clock updates', () => {
     const app = fixture.componentInstance;
     const newYork = app.facade.getAllLocations().find((city: City) => city.name === 'New York')!;
-    const formatterCache = (app as unknown as {
-      cityTimeFormatters: Map<string, Intl.DateTimeFormat>;
-    }).cityTimeFormatters;
+    const formatterCache = (
+      app as unknown as {
+        cityTimeFormatters: Map<string, Intl.DateTimeFormat>;
+      }
+    ).cityTimeFormatters;
 
     app.getFormattedTime(newYork);
     expect(formatterCache.size).toBe(1);
@@ -119,7 +144,9 @@ describe('App', () => {
     const app = fixture.componentInstance;
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector('.floating-controls .control-btn') as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector(
+      '.floating-controls .control-btn'
+    ) as HTMLButtonElement;
     const initialFormat = app.timeFormat();
     expect(button.getAttribute('aria-label')).toBe(
       initialFormat === '24h' ? 'Switch to 12-hour format' : 'Switch to 24-hour format'
@@ -137,12 +164,16 @@ describe('App', () => {
 
     for (const city of app.facade.getAllLocations()) {
       expect(city.timeZone).toBeTruthy();
-      expect(() => new Intl.DateTimeFormat('en-US', { timeZone: city.timeZone }).format(new Date())).not.toThrow();
+      expect(() =>
+        new Intl.DateTimeFormat('en-US', { timeZone: city.timeZone }).format(new Date())
+      ).not.toThrow();
     }
   });
 
   it('keeps city names unique for template tracking', () => {
-    const cityNames = fixture.componentInstance.facade.getAllLocations().map((city: City) => city.name);
+    const cityNames = fixture.componentInstance.facade
+      .getAllLocations()
+      .map((city: City) => city.name);
 
     expect(new Set(cityNames).size).toBe(cityNames.length);
   });
@@ -224,16 +255,22 @@ describe('App', () => {
     expect(cityItems.length).toBe(Math.min(12, app.mapLocations.length));
     const selectedCityItem = cityItems.find((item) => item.textContent?.includes('Jakarta'));
     expect(selectedCityItem).toBeUndefined();
-    expect(fixture.nativeElement.querySelector('.map-pin.selected')?.getAttribute('aria-label')).toBe('Jakarta');
+    expect(
+      fixture.nativeElement.querySelector('.map-pin.selected')?.getAttribute('aria-label')
+    ).toBe('Jakarta');
 
     const firstCity = cityItems[0].querySelector('span')?.textContent?.trim();
     cityItems[0].click();
     fixture.detectChanges();
     expect(app.activeMapCity()).toBe(firstCity);
     expect(cityItems[0].getAttribute('aria-pressed')).toBe('true');
-    expect(fixture.nativeElement.querySelector('.map-pin.selected')?.getAttribute('aria-label')).toBe(firstCity);
+    expect(
+      fixture.nativeElement.querySelector('.map-pin.selected')?.getAttribute('aria-label')
+    ).toBe(firstCity);
 
-    const loadMoreButton = fixture.nativeElement.querySelector('.map-city-load-more') as HTMLButtonElement;
+    const loadMoreButton = fixture.nativeElement.querySelector(
+      '.map-city-load-more'
+    ) as HTMLButtonElement;
     expect(loadMoreButton).toBeTruthy();
     loadMoreButton.click();
     await new Promise((resolve) => setTimeout(resolve, 1050));
@@ -242,7 +279,9 @@ describe('App', () => {
 
     app.zoomMapIn();
     fixture.detectChanges();
-    expect((fixture.nativeElement.querySelector('.world-map') as HTMLElement).style.transform).toBe('scale(1.25)');
+    expect((fixture.nativeElement.querySelector('.world-map') as HTMLElement).style.transform).toBe(
+      'scale(1.25)'
+    );
     for (let step = 0; step < 10; step++) app.zoomMapIn();
     expect(app.mapZoom()).toBe(2.5);
     for (let step = 0; step < 20; step++) app.zoomMapOut();
@@ -321,7 +360,9 @@ describe('App', () => {
     backgroundButton.focus();
     expect(document.activeElement).toBe(dialog.querySelector('.mobile-tool-btn'));
 
-    root.querySelector('.mobile-tools-backdrop')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    root
+      .querySelector('.mobile-tools-backdrop')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();

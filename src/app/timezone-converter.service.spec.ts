@@ -32,7 +32,10 @@ describe('TimezoneConverterService', () => {
         storage.clear();
       },
     };
-    Object.defineProperty(globalThis, 'localStorage', { value: fakeLocalStorage, configurable: true });
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: fakeLocalStorage,
+      configurable: true,
+    });
     localStorage.clear();
     TestBed.configureTestingModule({});
     service = TestBed.inject(TimezoneConverterService);
@@ -65,8 +68,12 @@ describe('TimezoneConverterService', () => {
     const winterResult = service.convertedResult();
 
     expect(winterResult).toBeTruthy();
-    expect(service.formatTime(winterResult!.sourceTime, '24h', 'America/New_York')).toMatch(/12[.:]00/);
-    expect(service.formatTime(winterResult!.convertedTime, '24h', 'America/Phoenix')).toMatch(/10[.:]00/);
+    expect(service.formatTime(winterResult!.sourceTime, '24h', 'America/New_York')).toMatch(
+      /12[.:]00/
+    );
+    expect(service.formatTime(winterResult!.convertedTime, '24h', 'America/Phoenix')).toMatch(
+      /10[.:]00/
+    );
     expect(winterResult!.offsetDifference).toBe(-2);
   });
 });

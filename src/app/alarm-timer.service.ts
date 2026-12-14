@@ -169,18 +169,21 @@ export class AlarmTimerService {
       this.alarmTimeouts.delete(id);
     }
 
-    const timeoutRef = window.setTimeout(() => {
-      this.alarmTimeouts.delete(id);
-      const currentAlarm = this.alarms().find((entry) => entry.id === id);
-      if (!currentAlarm?.enabled) {
-        return;
-      }
+    const timeoutRef = window.setTimeout(
+      () => {
+        this.alarmTimeouts.delete(id);
+        const currentAlarm = this.alarms().find((entry) => entry.id === id);
+        if (!currentAlarm?.enabled) {
+          return;
+        }
 
-      this.triggerAlarm(currentAlarm);
-      if (currentAlarm.repeat || currentAlarm.repeatDays?.length) {
-        this.scheduleAlarm(currentAlarm);
-      }
-    }, Math.max(60000, minutes * 60 * 1000));
+        this.triggerAlarm(currentAlarm);
+        if (currentAlarm.repeat || currentAlarm.repeatDays?.length) {
+          this.scheduleAlarm(currentAlarm);
+        }
+      },
+      Math.max(60000, minutes * 60 * 1000)
+    );
 
     this.alarmTimeouts.set(id, timeoutRef);
     this.saveAlarmsToStorage();
@@ -197,14 +200,17 @@ export class AlarmTimerService {
       clearTimeout(this.alarmTimeouts.get(alarm.id));
     }
 
-    const timeoutRef = window.setTimeout(() => {
-      this.alarmTimeouts.delete(alarm.id);
-      this.triggerAlarm(alarm);
+    const timeoutRef = window.setTimeout(
+      () => {
+        this.alarmTimeouts.delete(alarm.id);
+        this.triggerAlarm(alarm);
 
-      if ((alarm.repeat || alarm.repeatDays?.length) && alarm.enabled) {
-        this.scheduleAlarm(alarm);
-      }
-    }, Math.max(1000, timeUntilAlarm));
+        if ((alarm.repeat || alarm.repeatDays?.length) && alarm.enabled) {
+          this.scheduleAlarm(alarm);
+        }
+      },
+      Math.max(1000, timeUntilAlarm)
+    );
 
     this.alarmTimeouts.set(alarm.id, timeoutRef);
   }
@@ -254,7 +260,8 @@ export class AlarmTimerService {
     }
 
     const AudioContextCtor: typeof AudioContext | undefined =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextCtor) return;
     const audioContext = new AudioContextCtor();
     const oscillator = audioContext.createOscillator();
@@ -269,7 +276,8 @@ export class AlarmTimerService {
     oscillator.connect(gainNode);
     gainNode.connect(audioContext.destination);
 
-    const [startFreq, endFreq] = frequencyMap[sound as keyof typeof frequencyMap] || frequencyMap['chime'];
+    const [startFreq, endFreq] =
+      frequencyMap[sound as keyof typeof frequencyMap] || frequencyMap['chime'];
     oscillator.type = 'sine';
     oscillator.frequency.setValueAtTime(startFreq, audioContext.currentTime);
     oscillator.frequency.linearRampToValueAtTime(endFreq, audioContext.currentTime + 0.7);
@@ -386,13 +394,11 @@ export class AlarmTimerService {
     this.playAlarmSound();
 
     window.setTimeout(() => {
-      this.timers.update((timers) =>
-        timers.filter((t) => !(t.id === id && t.state === 'expired'))
-      );
+      this.timers.update((timers) => timers.filter((t) => !(t.id === id && t.state === 'expired')));
     }, 0);
   }
 
-  private   clearTimerInterval(id: string): void {
+  private clearTimerInterval(id: string): void {
     const interval = this.timerIntervals.get(id);
     if (interval) {
       clearInterval(interval);
@@ -419,7 +425,12 @@ export class AlarmTimerService {
     const d = Number(date.slice(8, 10));
     if (m < 1 || m > 12 || d < 1 || d > 31) return false;
     const dateObj = new Date(Date.UTC(y, m - 1, d));
-    return !Number.isNaN(dateObj.getTime()) && dateObj.getUTCFullYear() === y && dateObj.getUTCMonth() === m - 1 && dateObj.getUTCDate() === d;
+    return (
+      !Number.isNaN(dateObj.getTime()) &&
+      dateObj.getUTCFullYear() === y &&
+      dateObj.getUTCMonth() === m - 1 &&
+      dateObj.getUTCDate() === d
+    );
   }
 
   private isValidAlarmDay(day: unknown): day is AlarmDay {
@@ -444,16 +455,36 @@ export class AlarmTimerService {
       if (typeof id !== 'string' || id.trim().length === 0) continue;
       if (!this.isValidTime(time)) continue;
       if (typeof label !== 'string' || label.trim().length === 0) continue;
-      if (!Array.isArray(repeatDays) || !repeatDays.every((day): day is AlarmDay => this.isValidAlarmDay(day))) continue;
+      if (
+        !Array.isArray(repeatDays) ||
+        !repeatDays.every((day): day is AlarmDay => this.isValidAlarmDay(day))
+      )
+        continue;
       if (typeof sound !== 'string') continue;
-      if (typeof snoozeMinutes !== 'number' || !Number.isInteger(snoozeMinutes) || snoozeMinutes < 1 || snoozeMinutes > 60) continue;
+      if (
+        typeof snoozeMinutes !== 'number' ||
+        !Number.isInteger(snoozeMinutes) ||
+        snoozeMinutes < 1 ||
+        snoozeMinutes > 60
+      )
+        continue;
       if (date !== undefined && date !== null && date !== '') {
         if (!this.isValidDate(date)) continue;
       } else if (!repeat) {
         continue;
       }
 
-      valid.push({ id, time, label, repeat, repeatDays, sound, snoozeMinutes, date: typeof date === 'string' ? date : undefined, enabled });
+      valid.push({
+        id,
+        time,
+        label,
+        repeat,
+        repeatDays,
+        sound,
+        snoozeMinutes,
+        date: typeof date === 'string' ? date : undefined,
+        enabled,
+      });
     }
     return valid;
   }

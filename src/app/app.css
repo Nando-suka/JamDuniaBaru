@@ -55,7 +55,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
   position: relative;
 }
 
@@ -109,7 +113,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .theme-toggle-btn:hover {
@@ -201,7 +208,9 @@
   border-radius: 25px;
   background: var(--card-bg);
   color: var(--text-color);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
   font-family: 'Plus Jakarta Sans', sans-serif;
   outline: none;
 }
@@ -231,7 +240,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
   z-index: 2;
 }
 
@@ -286,7 +297,10 @@
   color: inherit;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
 }
 
 /* Hover effect (tetap minimal, tidak norak) */
@@ -373,7 +387,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease;
   border-radius: 50%;
   width: 36px;
   height: 36px;
@@ -462,8 +479,12 @@
 }
 
 @keyframes skeleton-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
 /* Spinner Animation */
@@ -515,7 +536,10 @@
   font-weight: 600;
   cursor: pointer;
   margin: 1.5rem 0;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .load-more-btn:hover:not(:disabled) {
@@ -645,12 +669,17 @@
   height: 100%;
   box-sizing: border-box;
   background-image:
-    linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px),
-    radial-gradient(circle at 20% 10%, rgba(255,255,255,0.40), transparent 12%),
-    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.27), transparent 10%),
-    linear-gradient(0deg, rgba(255,255,255,0.05), rgba(255,255,255,0.05));
-  background-size: 44px 44px, 44px 44px, auto, auto, auto;
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.4), transparent 12%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.27), transparent 10%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05));
+  background-size:
+    44px 44px,
+    44px 44px,
+    auto,
+    auto,
+    auto;
   overflow: hidden;
   transform-origin: center;
   transition: transform 0.2s ease;
@@ -707,7 +736,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 22% 28%, rgba(16, 76, 130, 0.14), transparent 26%),
+  background:
+    radial-gradient(ellipse at 22% 28%, rgba(16, 76, 130, 0.14), transparent 26%),
     radial-gradient(ellipse at 54% 48%, rgba(16, 76, 130, 0.12), transparent 24%),
     linear-gradient(90deg, rgba(0, 0, 0, 0.03), transparent 40%, rgba(0, 0, 0, 0.03));
   pointer-events: none;
@@ -729,7 +759,9 @@
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
   z-index: 2;
 }
 
@@ -821,7 +853,10 @@
   position: fixed;
   right: 30px;
   bottom: 30px;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
   box-shadow: 0 4px 12px rgba(44, 44, 44, 0.3);
   z-index: 888;
 }
@@ -1232,7 +1267,10 @@
   font-size: 16px;
   cursor: pointer;
 
-  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 /* Hover effect */

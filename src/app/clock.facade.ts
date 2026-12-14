@@ -159,7 +159,7 @@ export class ClockFacade {
     { name: 'Denver', lat: 39.7392, lon: -104.9903 }, // Pegunungan AS (MST)
     { name: 'Chicago', lat: 41.8781, lon: -87.6298 }, // Tengah AS (CST)
     { name: 'Mexico City', lat: 19.4326, lon: -99.1332 }, // Meksiko
-    { name: 'New York', lat: 40.7128, lon: -74.0060 }, // Pantai Timur AS (EST)
+    { name: 'New York', lat: 40.7128, lon: -74.006 }, // Pantai Timur AS (EST)
     { name: 'Toronto', lat: 43.6532, lon: -79.3832 }, // Kanada
     { name: 'Santiago', lat: -33.4489, lon: -70.6693 }, // Chile
     { name: 'Sao Paulo', lat: -23.5505, lon: -46.6333 }, // Brasil
@@ -170,7 +170,7 @@ export class ClockFacade {
     { name: 'London', lat: 51.5074, lon: -0.1278 }, // Inggris (GMT)
     { name: 'Casablanca', lat: 33.5731, lon: -7.5898 }, // Maroko
     { name: 'Paris', lat: 48.8566, lon: 2.3522 }, // Prancis (CET)
-    { name: 'Berlin', lat: 52.5200, lon: 13.4050 }, // Jerman (CET)
+    { name: 'Berlin', lat: 52.52, lon: 13.405 }, // Jerman (CET)
     { name: 'Rome', lat: 41.9028, lon: 12.4964 }, // Italia (CET)
     { name: 'Lagos', lat: 6.5244, lon: 3.3792 }, // Nigeria
     { name: 'Cape Town', lat: -33.9249, lon: 18.4241 }, // Afrika Selatan
@@ -184,28 +184,28 @@ export class ClockFacade {
 
     // --- ASIA & TIMUR TENGAH ---
     { name: 'Dubai', lat: 25.2048, lon: 55.2708 }, // Uni Emirat Arab
-    { name: 'Tehran', lat: 35.6892, lon: 51.3890 }, // Iran
+    { name: 'Tehran', lat: 35.6892, lon: 51.389 }, // Iran
     { name: 'Jerusalem', lat: 31.7683, lon: 35.2137 }, // Israel
     { name: 'Karachi', lat: 24.8607, lon: 67.0011 }, // Pakistan
-    { name: 'Mumbai', lat: 19.0760, lon: 72.8777 }, // India
-    { name: 'Kathmandu', lat: 27.7172, lon: 85.3240 }, // Nepal (Offset unik!)
+    { name: 'Mumbai', lat: 19.076, lon: 72.8777 }, // India
+    { name: 'Kathmandu', lat: 27.7172, lon: 85.324 }, // Nepal (Offset unik!)
     { name: 'Manama', lat: 26.2235, lon: 50.5876 }, // Bahrain
     { name: 'Dhaka', lat: 23.8103, lon: 90.4125 }, // Bangladesh
     { name: 'Bangkok', lat: 13.7563, lon: 100.5018 }, // Thailand
     { name: 'Medan', lat: 3.5952, lon: 98.6722 }, // Indonesia (WIB)
     { name: 'Jakarta', lat: -6.2088, lon: 106.8456 }, // Indonesia (WIB)
     { name: 'Singapore', lat: 1.3521, lon: 103.8198 }, // Singapura
-    { name: 'Kuala Lumpur', lat: 3.1390, lon: 101.6869 }, // Malaysia
+    { name: 'Kuala Lumpur', lat: 3.139, lon: 101.6869 }, // Malaysia
     { name: 'Hong Kong', lat: 22.3193, lon: 114.1694 }, // Hong Kong
     { name: 'Beijing', lat: 39.9042, lon: 116.4074 }, // China
     { name: 'Chongqing', lat: 29.4316, lon: 106.9123 }, // China
-    { name: 'Bali', lat: -8.3405, lon: 115.0920 }, // Indonesia (WITA)
+    { name: 'Bali', lat: -8.3405, lon: 115.092 }, // Indonesia (WITA)
     { name: 'Tanjung Selor', lat: 2.8032, lon: 117.3839 }, // Indonesia (WITA)
     { name: 'Perth', lat: -31.9505, lon: 115.8605 }, // Australia Barat
     { name: 'Tokyo', lat: 35.6895, lon: 139.6917 },
     { name: 'Osaka', lat: 34.6937, lon: 135.5023 },
     { name: 'Kyoto', lat: 35.0116, lon: 135.7681 }, // Jepang
-    { name: 'Seoul', lat: 37.5665, lon: 126.9780 }, // Korea Selatan
+    { name: 'Seoul', lat: 37.5665, lon: 126.978 }, // Korea Selatan
     { name: 'Jayapura', lat: -2.5339, lon: 140.7181 }, // Indonesia (WIT)
     { name: 'Adelaide', lat: -34.9285, lon: 138.6007 }, // Australia Tengah
 
@@ -213,12 +213,12 @@ export class ClockFacade {
     { name: 'Sydney', lat: -33.8688, lon: 151.2093 }, // Australia Timur
     { name: 'Guam', lat: 13.4443, lon: 144.7937 }, // Teritori AS
     { name: 'Auckland', lat: -36.8485, lon: 174.7633 }, // Selandia Baru
-    { name: 'Fiji', lat: -17.7134, lon: 178.0650 }, // Fiji
-    { name: 'Darwin', lat: -12.4634, lon: 130.8456 },   // Australia Tengah (tanpa DST)
+    { name: 'Fiji', lat: -17.7134, lon: 178.065 }, // Fiji
+    { name: 'Darwin', lat: -12.4634, lon: 130.8456 }, // Australia Tengah (tanpa DST)
     { name: 'Hobart', lat: -42.8821, lon: 147.3272 },
-    { name: 'Suva', lat: -18.1416, lon: 178.4419 },     // Fiji (ibukota)
-    { name: 'Honiara', lat: -9.4319, lon: 159.9554 },   // Kep. Solomon
-    { name: 'Papeete', lat: -17.5516, lon: -149.5585 },// Polinesia Prancis (UTC-10)
+    { name: 'Suva', lat: -18.1416, lon: 178.4419 }, // Fiji (ibukota)
+    { name: 'Honiara', lat: -9.4319, lon: 159.9554 }, // Kep. Solomon
+    { name: 'Papeete', lat: -17.5516, lon: -149.5585 }, // Polinesia Prancis (UTC-10)
   ].map((city) => ({ ...city, timeZone: getCityTimeZone(city) }));
 
   // ===== COMPUTED =====
@@ -234,7 +234,7 @@ export class ClockFacade {
 
   /** Locations for analog clock view (excludes Honolulu) */
   analogLocations = computed(() => {
-    return this.filteredLocations().filter(loc => loc.name !== 'Honolulu');
+    return this.filteredLocations().filter((loc) => loc.name !== 'Honolulu');
   });
 
   isAllLoaded = computed(() => {

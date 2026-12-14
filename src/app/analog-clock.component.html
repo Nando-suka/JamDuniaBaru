@@ -1,8 +1,5 @@
 <div class="analog-clock-wrapper">
-  <div
-    class="analog-clock"
-    [ngClass]="[getSizeClass(), getDesignClass()]"
-  >
+  <div class="analog-clock" [ngClass]="[getSizeClass(), getDesignClass()]">
     <!-- Center dot -->
     <div class="clock-center"></div>
 
@@ -83,7 +80,9 @@
       aria-label="Seconds hand"
       [title]="clockConfig().showSeconds ? 'Hide seconds' : 'Show seconds'"
     >
-      @if (clockConfig().showSeconds) { <span aria-hidden="true">✓</span> }
+      @if (clockConfig().showSeconds) {
+        <span aria-hidden="true">✓</span>
+      }
       Sec
     </button>
     <button
@@ -93,7 +92,9 @@
       aria-label="Hour labels"
       [title]="clockConfig().showLabels ? 'Hide labels' : 'Show labels'"
     >
-      @if (clockConfig().showLabels) { <span aria-hidden="true">✓</span> }
+      @if (clockConfig().showLabels) {
+        <span aria-hidden="true">✓</span>
+      }
       Labels
     </button>
   </div>

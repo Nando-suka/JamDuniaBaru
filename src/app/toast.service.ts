@@ -14,7 +14,11 @@ export class ToastService {
   toasts = signal<Toast[]>([]);
   private toastIdCounter = 0;
 
-  show(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info', duration = 3000): string {
+  show(
+    message: string,
+    type: 'success' | 'error' | 'info' | 'warning' = 'info',
+    duration = 3000
+  ): string {
     const id = `toast-${++this.toastIdCounter}`;
     const toast: Toast = { id, message, type, duration };
 

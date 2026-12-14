@@ -12,19 +12,35 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn" [class.active]="activeTab() === 'alarm'" (click)="activeTab.set('alarm')">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab() === 'alarm'"
+      (click)="activeTab.set('alarm')"
+    >
       🔔 Alarm
     </button>
-    <button class="tab-btn" [class.active]="activeTab() === 'timer'" (click)="activeTab.set('timer')">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab() === 'timer'"
+      (click)="activeTab.set('timer')"
+    >
       ⏱️ Timer
     </button>
   </div>
 
   <div class="notification-banner" *ngIf="notificationGuidanceState() !== 'hidden'">
-    <p *ngIf="notificationGuidanceState() === 'default'">{{ dict().notificationPermissionPrompt }}</p>
+    <p *ngIf="notificationGuidanceState() === 'default'">
+      {{ dict().notificationPermissionPrompt }}
+    </p>
     <p *ngIf="notificationGuidanceState() === 'denied'">{{ dict().notificationsBlocked }}</p>
-    <p *ngIf="notificationGuidanceState() === 'unsupported'">{{ dict().notificationsUnsupported }}</p>
-    <button *ngIf="notificationGuidanceState() === 'default'" class="btn-primary" (click)="requestNotificationPermission()">
+    <p *ngIf="notificationGuidanceState() === 'unsupported'">
+      {{ dict().notificationsUnsupported }}
+    </p>
+    <button
+      *ngIf="notificationGuidanceState() === 'default'"
+      class="btn-primary"
+      (click)="requestNotificationPermission()"
+    >
       {{ dict().allowNotifications }}
     </button>
     <a
@@ -44,21 +60,23 @@
       <button class="btn-primary" (click)="openAlarmModal()">+ Tambah Alarm</button>
     </div>
 
-      <div class="alarms-list">
+    <div class="alarms-list">
       <div class="alarm-item" *ngFor="let alarm of alarms()">
         @let next = getAlarmNextOccurrence(alarm);
         <div class="alarm-time-big alarm-time">{{ alarm.time }}</div>
         <div class="alarm-label-center alarm-label">{{ alarm.label }}</div>
         <div class="alarm-next-occurrence" [class.paused]="!alarm.enabled">
           <span class="status-label">Status:</span>
-          <strong class="status-value" [class.enabled]="alarm.enabled" [class.paused]="!alarm.enabled">
+          <strong
+            class="status-value"
+            [class.enabled]="alarm.enabled"
+            [class.paused]="!alarm.enabled"
+          >
             {{ alarm.enabled ? dict().enabled : dict().paused }}
           </strong>
           <span class="status-separator">•</span>
           {{ next.message }}
-          <span class="time-until" *ngIf="next.timeUntil">
-            • {{ next.timeUntil }}
-          </span>
+          <span class="time-until" *ngIf="next.timeUntil"> • {{ next.timeUntil }} </span>
         </div>
         <div class="alarm-meta-center">
           <span>🔄 {{ formatRepeatDays(alarm.repeatDays) }}</span>
@@ -66,10 +84,20 @@
           <span>⏰ {{ alarm.snoozeMinutes || 5 }}m</span>
         </div>
         <div class="alarm-controls-bottom">
-          <button class="btn-sm" (click)="editAlarm(alarm.id)" title="Edit alarm" aria-label="Edit alarm">
+          <button
+            class="btn-sm"
+            (click)="editAlarm(alarm.id)"
+            title="Edit alarm"
+            aria-label="Edit alarm"
+          >
             <span aria-hidden="true">✏️</span>
           </button>
-          <button class="btn-sm" (click)="snoozeAlarm(alarm.id, alarm.snoozeMinutes || 5)" title="Snooze alarm" aria-label="Snooze alarm">
+          <button
+            class="btn-sm"
+            (click)="snoozeAlarm(alarm.id, alarm.snoozeMinutes || 5)"
+            title="Snooze alarm"
+            aria-label="Snooze alarm"
+          >
             <span aria-hidden="true">💤</span>
           </button>
           <button
@@ -81,7 +109,12 @@
           >
             {{ alarm.enabled ? 'ON' : 'OFF' }}
           </button>
-          <button class="btn-sm btn-sm-danger" (click)="removeAlarm(alarm.id)" title="Delete alarm" aria-label="Delete alarm">
+          <button
+            class="btn-sm btn-sm-danger"
+            (click)="removeAlarm(alarm.id)"
+            title="Delete alarm"
+            aria-label="Delete alarm"
+          >
             <span aria-hidden="true">🗑️</span>
           </button>
         </div>
@@ -105,7 +138,10 @@
         <div class="timer-label">{{ activeTimer()!.label }}</div>
       </div>
       <div class="timer-controls">
-        <button class="btn-secondary" (click)="activeTimer()!.isRunning ? pauseTimer() : resumeTimer()">
+        <button
+          class="btn-secondary"
+          (click)="activeTimer()!.isRunning ? pauseTimer() : resumeTimer()"
+        >
           {{ activeTimer()!.isRunning ? '⏸️ Pause' : '▶️ Resume' }}
         </button>
         <button class="btn-danger" (click)="stopTimer()">⏹️ Stop</button>
@@ -119,10 +155,26 @@
 </div>
 
 <div class="modal-overlay" *ngIf="showAlarmModal()" (click)="closeAlarmModal()">
-  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="alarm-modal-title" tabindex="-1" (keydown)="handleModalKeydown($event)" (click)="$event.stopPropagation()">
+  <div
+    class="modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="alarm-modal-title"
+    tabindex="-1"
+    (keydown)="handleModalKeydown($event)"
+    (click)="$event.stopPropagation()"
+  >
     <div class="modal-header">
       <h3 id="alarm-modal-title">{{ isEditing() ? 'Edit Alarm' : 'Tambah Alarm Baru' }}</h3>
-      <button type="button" class="close-btn" (click)="closeAlarmModal()" title="Close alarm dialog" aria-label="Close alarm dialog">×</button>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeAlarmModal()"
+        title="Close alarm dialog"
+        aria-label="Close alarm dialog"
+      >
+        ×
+      </button>
     </div>
 
     <form class="alarm-form" (ngSubmit)="addOrUpdateAlarm()">
@@ -138,9 +190,19 @@
 
       <div class="quick-suggestions" aria-label="Saran waktu cepat">
         <span class="suggestions-label">Atur cepat</span>
-        <button type="button" class="suggestion-btn" (click)="applyAlarmSuggestion('in-5-minutes')">Dalam 5 menit</button>
-        <button type="button" class="suggestion-btn" (click)="applyAlarmSuggestion('tomorrow-morning')">Besok pagi</button>
-        <button type="button" class="suggestion-btn" (click)="applyAlarmSuggestion('next-weekday')">Hari kerja berikutnya</button>
+        <button type="button" class="suggestion-btn" (click)="applyAlarmSuggestion('in-5-minutes')">
+          Dalam 5 menit
+        </button>
+        <button
+          type="button"
+          class="suggestion-btn"
+          (click)="applyAlarmSuggestion('tomorrow-morning')"
+        >
+          Besok pagi
+        </button>
+        <button type="button" class="suggestion-btn" (click)="applyAlarmSuggestion('next-weekday')">
+          Hari kerja berikutnya
+        </button>
       </div>
 
       <div class="form-group">
@@ -169,7 +231,15 @@
 
       <div class="form-group">
         <label for="alarm-snooze">Snooze (menit):</label>
-        <input id="alarm-snooze" type="number" min="1" max="60" step="1" [(ngModel)]="snoozeMinutes" name="snoozeMinutes" />
+        <input
+          id="alarm-snooze"
+          type="number"
+          min="1"
+          max="60"
+          step="1"
+          [(ngModel)]="snoozeMinutes"
+          name="snoozeMinutes"
+        />
         <p class="field-hint error-hint" *ngIf="snoozeError()">{{ snoozeError() }}</p>
       </div>
 
@@ -210,7 +280,11 @@
         <span class="form-label">Pilih hari</span>
         <div class="day-selector">
           <label class="day-chip" *ngFor="let day of weekDays">
-            <input type="checkbox" [checked]="isDaySelected(day.value)" (change)="onDayToggle(day.value)" />
+            <input
+              type="checkbox"
+              [checked]="isDaySelected(day.value)"
+              (change)="onDayToggle(day.value)"
+            />
             <span>{{ day.label }}</span>
           </label>
         </div>
@@ -219,7 +293,14 @@
 
       <div class="form-group" *ngIf="repeatMode() === 'never'">
         <label for="alarm-date">Tanggal alarm:</label>
-        <input id="alarm-date" type="date" [min]="getTodayDate()" [(ngModel)]="alarmDate" name="alarmDate" required />
+        <input
+          id="alarm-date"
+          type="date"
+          [min]="getTodayDate()"
+          [(ngModel)]="alarmDate"
+          name="alarmDate"
+          required
+        />
         <p class="field-hint error-hint" *ngIf="alarmDateError()">{{ alarmDateError() }}</p>
       </div>
 
@@ -230,11 +311,7 @@
 
       <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeAlarmModal()">Batal</button>
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="alarmFormInvalid()"
-        >
+        <button type="submit" class="btn-primary" [disabled]="alarmFormInvalid()">
           {{ isEditing() ? 'Simpan Perubahan' : 'Tambah Alarm' }}
         </button>
       </div>
@@ -243,10 +320,26 @@
 </div>
 
 <div class="modal-overlay" *ngIf="showTimerModal()" (click)="closeTimerModal()">
-  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="timer-modal-title" tabindex="-1" (keydown)="handleModalKeydown($event)" (click)="$event.stopPropagation()">
+  <div
+    class="modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="timer-modal-title"
+    tabindex="-1"
+    (keydown)="handleModalKeydown($event)"
+    (click)="$event.stopPropagation()"
+  >
     <div class="modal-header">
       <h3 id="timer-modal-title">Set Timer Baru</h3>
-      <button type="button" class="close-btn" (click)="closeTimerModal()" title="Close timer dialog" aria-label="Close timer dialog">×</button>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeTimerModal()"
+        title="Close timer dialog"
+        aria-label="Close timer dialog"
+      >
+        ×
+      </button>
     </div>
 
     <form class="timer-form" (ngSubmit)="startTimer()">
@@ -267,7 +360,12 @@
       <div class="form-group">
         <label>Preset cepat</label>
         <div class="preset-buttons">
-          <button type="button" class="preset-btn" *ngFor="let preset of timerPresets" (click)="applyTimerPreset(preset.minutes)">
+          <button
+            type="button"
+            class="preset-btn"
+            *ngFor="let preset of timerPresets"
+            (click)="applyTimerPreset(preset.minutes)"
+          >
             {{ preset.label }}
           </button>
         </div>
@@ -276,29 +374,55 @@
       <div class="time-inputs">
         <div class="form-group">
           <label for="timer-hours">Jam:</label>
-          <input id="timer-hours" type="number" [(ngModel)]="timerHours" name="timerHours" min="0" max="23" />
+          <input
+            id="timer-hours"
+            type="number"
+            [(ngModel)]="timerHours"
+            name="timerHours"
+            min="0"
+            max="23"
+          />
         </div>
 
         <div class="form-group">
           <label for="timer-minutes">Menit:</label>
-          <input id="timer-minutes" type="number" [(ngModel)]="timerMinutes" name="timerMinutes" min="0" max="59" required />
+          <input
+            id="timer-minutes"
+            type="number"
+            [(ngModel)]="timerMinutes"
+            name="timerMinutes"
+            min="0"
+            max="59"
+            required
+          />
         </div>
 
         <div class="form-group">
           <label for="timer-seconds">Detik:</label>
-          <input id="timer-seconds" type="number" [(ngModel)]="timerSeconds" name="timerSeconds" min="0" max="59" />
+          <input
+            id="timer-seconds"
+            type="number"
+            [(ngModel)]="timerSeconds"
+            name="timerSeconds"
+            min="0"
+            max="59"
+          />
         </div>
       </div>
 
       <div class="time-preview">
         <p>Durasi: {{ formatTimerDisplay(timerDuration()) }}</p>
         <p class="field-hint error-hint" *ngIf="timerInputError()">{{ timerInputError() }}</p>
-        <p class="field-hint error-hint" *ngIf="!timerInputError() && timerDurationError()">{{ timerDurationError() }}</p>
+        <p class="field-hint error-hint" *ngIf="!timerInputError() && timerDurationError()">
+          {{ timerDurationError() }}
+        </p>
       </div>
 
       <div class="form-actions">
         <button type="button" class="btn-secondary" (click)="closeTimerModal()">Batal</button>
-        <button type="submit" class="btn-primary" [disabled]="timerFormInvalid()">Start Timer</button>
+        <button type="submit" class="btn-primary" [disabled]="timerFormInvalid()">
+          Start Timer
+        </button>
       </div>
     </form>
   </div>

@@ -26,8 +26,12 @@
               aria-autocomplete="list"
               [attr.aria-expanded]="showFromDropdown()"
               aria-controls="from-city-listbox"
-              [attr.aria-describedby]="showFromDropdown() && searchFromQuery().trim() ? 'from-city-result-status' : null"
-              [attr.aria-activedescendant]="highlightedFromIndex() >= 0 ? 'from-city-option-' + highlightedFromIndex() : null"
+              [attr.aria-describedby]="
+                showFromDropdown() && searchFromQuery().trim() ? 'from-city-result-status' : null
+              "
+              [attr.aria-activedescendant]="
+                highlightedFromIndex() >= 0 ? 'from-city-option-' + highlightedFromIndex() : null
+              "
               [placeholder]="dict().selectCity || 'Pilih kota...'"
               [class.has-clear]="searchFromQuery() || selectedFromCity()"
               [class.has-offset]="selectedFromCity()"
@@ -38,25 +42,58 @@
               (keydown)="handleFromKeydown($event)"
             />
             @if (searchFromQuery() || selectedFromCity()) {
-              <button type="button" class="clear-selection-btn" aria-label="Clear from city" (click)="clearFromSelection()">×</button>
+              <button
+                type="button"
+                class="clear-selection-btn"
+                aria-label="Clear from city"
+                (click)="clearFromSelection()"
+              >
+                ×
+              </button>
             }
             @if (selectedFromCity()) {
               <span class="offset-badge">{{ getCityOffsetString(selectedFromCity()!) }}</span>
             }
             @if (showFromDropdown()) {
               <div class="dropdown-panel">
-                <div id="from-city-listbox" class="dropdown-list" role="listbox" aria-label="From city options">
+                <div
+                  id="from-city-listbox"
+                  class="dropdown-list"
+                  role="listbox"
+                  aria-label="From city options"
+                >
                   @for (city of filteredFromCities; track city.name; let index = $index) {
-                    <button type="button" class="dropdown-item" role="option" [id]="'from-city-option-' + index" [class.highlighted]="highlightedFromIndex() === index" [attr.aria-selected]="selectedFromCity()?.name === city.name" (click)="selectFromCity(city)">
+                    <button
+                      type="button"
+                      class="dropdown-item"
+                      role="option"
+                      [id]="'from-city-option-' + index"
+                      [class.highlighted]="highlightedFromIndex() === index"
+                      [attr.aria-selected]="selectedFromCity()?.name === city.name"
+                      (click)="selectFromCity(city)"
+                    >
                       <span class="city-name">{{ city.name }}</span>
                       <span class="city-offset">{{ getCityOffsetString(city) }}</span>
                     </button>
                   }
                 </div>
                 @if (searchFromQuery().trim() && filteredFromCities.length === 0) {
-                  <div id="from-city-result-status" class="dropdown-empty" role="status" aria-live="polite">{{ dict().noCitiesFound || 'No cities found' }}</div>
+                  <div
+                    id="from-city-result-status"
+                    class="dropdown-empty"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {{ dict().noCitiesFound || 'No cities found' }}
+                  </div>
                 } @else if (searchFromQuery().trim()) {
-                  <div id="from-city-result-status" class="dropdown-result-count" role="status" aria-live="polite" aria-atomic="true">
+                  <div
+                    id="from-city-result-status"
+                    class="dropdown-result-count"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
                     {{ getCityResultAnnouncement(filteredFromCities.length) }}
                   </div>
                 }
@@ -90,8 +127,12 @@
               aria-autocomplete="list"
               [attr.aria-expanded]="showToDropdown()"
               aria-controls="to-city-listbox"
-              [attr.aria-describedby]="showToDropdown() && searchToQuery().trim() ? 'to-city-result-status' : null"
-              [attr.aria-activedescendant]="highlightedToIndex() >= 0 ? 'to-city-option-' + highlightedToIndex() : null"
+              [attr.aria-describedby]="
+                showToDropdown() && searchToQuery().trim() ? 'to-city-result-status' : null
+              "
+              [attr.aria-activedescendant]="
+                highlightedToIndex() >= 0 ? 'to-city-option-' + highlightedToIndex() : null
+              "
               [placeholder]="dict().selectCity || 'Pilih kota...'"
               [class.has-clear]="searchToQuery() || selectedToCity()"
               [class.has-offset]="selectedToCity()"
@@ -102,25 +143,58 @@
               (keydown)="handleToKeydown($event)"
             />
             @if (searchToQuery() || selectedToCity()) {
-              <button type="button" class="clear-selection-btn" aria-label="Clear to city" (click)="clearToSelection()">×</button>
+              <button
+                type="button"
+                class="clear-selection-btn"
+                aria-label="Clear to city"
+                (click)="clearToSelection()"
+              >
+                ×
+              </button>
             }
             @if (selectedToCity()) {
               <span class="offset-badge">{{ getCityOffsetString(selectedToCity()!) }}</span>
             }
             @if (showToDropdown()) {
               <div class="dropdown-panel">
-                <div id="to-city-listbox" class="dropdown-list" role="listbox" aria-label="To city options">
+                <div
+                  id="to-city-listbox"
+                  class="dropdown-list"
+                  role="listbox"
+                  aria-label="To city options"
+                >
                   @for (city of filteredToCities; track city.name; let index = $index) {
-                    <button type="button" class="dropdown-item" role="option" [id]="'to-city-option-' + index" [class.highlighted]="highlightedToIndex() === index" [attr.aria-selected]="selectedToCity()?.name === city.name" (click)="selectToCity(city)">
+                    <button
+                      type="button"
+                      class="dropdown-item"
+                      role="option"
+                      [id]="'to-city-option-' + index"
+                      [class.highlighted]="highlightedToIndex() === index"
+                      [attr.aria-selected]="selectedToCity()?.name === city.name"
+                      (click)="selectToCity(city)"
+                    >
                       <span class="city-name">{{ city.name }}</span>
                       <span class="city-offset">{{ getCityOffsetString(city) }}</span>
                     </button>
                   }
                 </div>
                 @if (searchToQuery().trim() && filteredToCities.length === 0) {
-                  <div id="to-city-result-status" class="dropdown-empty" role="status" aria-live="polite">{{ dict().noCitiesFound || 'No cities found' }}</div>
+                  <div
+                    id="to-city-result-status"
+                    class="dropdown-empty"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {{ dict().noCitiesFound || 'No cities found' }}
+                  </div>
                 } @else if (searchToQuery().trim()) {
-                  <div id="to-city-result-status" class="dropdown-result-count" role="status" aria-live="polite" aria-atomic="true">
+                  <div
+                    id="to-city-result-status"
+                    class="dropdown-result-count"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
                     {{ getCityResultAnnouncement(filteredToCities.length) }}
                   </div>
                 }
@@ -169,8 +243,12 @@
             <div class="result-card source">
               <div class="card-label">{{ dict().from || 'Dari' }}</div>
               <div class="city-name">{{ convertedResult()!.fromCity.name }}</div>
-              <div class="time-display">{{ getCityTime(convertedResult()!.sourceTime, convertedResult()!.fromCity) }}</div>
-              <div class="date-display">{{ getCityDate(convertedResult()!.sourceTime, convertedResult()!.fromCity) }}</div>
+              <div class="time-display">
+                {{ getCityTime(convertedResult()!.sourceTime, convertedResult()!.fromCity) }}
+              </div>
+              <div class="date-display">
+                {{ getCityDate(convertedResult()!.sourceTime, convertedResult()!.fromCity) }}
+              </div>
             </div>
 
             <!-- Arrow -->
@@ -180,8 +258,12 @@
             <div class="result-card target">
               <div class="card-label">{{ dict().to || 'Ke' }}</div>
               <div class="city-name">{{ convertedResult()!.toCity.name }}</div>
-              <div class="time-display">{{ getCityTime(convertedResult()!.convertedTime, convertedResult()!.toCity) }}</div>
-              <div class="date-display">{{ getCityDate(convertedResult()!.convertedTime, convertedResult()!.toCity) }}</div>
+              <div class="time-display">
+                {{ getCityTime(convertedResult()!.convertedTime, convertedResult()!.toCity) }}
+              </div>
+              <div class="date-display">
+                {{ getCityDate(convertedResult()!.convertedTime, convertedResult()!.toCity) }}
+              </div>
             </div>
           </div>
         </div>

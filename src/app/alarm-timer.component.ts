@@ -181,7 +181,8 @@ export class AlarmTimerComponent {
   activeTimer = computed(() => this.activeTimers()[0] ?? null);
 
   openAlarmModal(): void {
-    this.focusReturnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.focusReturnTarget =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.editingAlarmId.set(null);
     this.resetAlarmForm();
     this.showAlarmModal.set(true);
@@ -192,7 +193,8 @@ export class AlarmTimerComponent {
     const alarm = this.alarms().find((a) => a.id === id);
     if (!alarm) return;
 
-    this.focusReturnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.focusReturnTarget =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.editingAlarmId.set(id);
     this.alarmTime.set(alarm.time);
     this.alarmDate.set(alarm.date ?? this.getTodayDate());
@@ -335,7 +337,8 @@ export class AlarmTimerComponent {
   }
 
   openTimerModal(): void {
-    this.focusReturnTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.focusReturnTarget =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.showTimerModal.set(true);
     setTimeout(() => this.focusFirstModalField('timer-label'));
   }
@@ -361,8 +364,13 @@ export class AlarmTimerComponent {
 
     const modal = event.currentTarget as HTMLElement;
     const focusableElements = Array.from(
-      modal.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')
-    ).filter((element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true');
+      modal.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter(
+      (element) =>
+        !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true'
+    );
 
     if (!focusableElements.length) {
       event.preventDefault();
@@ -396,7 +404,9 @@ export class AlarmTimerComponent {
 
     this.alarmTimerService.startTimer(this.timerDuration(), this.timerLabel().trim());
     this.hasScheduledDuringSession.set(true);
-    this.toastService.success(this.dict().timerStarted.replace('{label}', this.timerLabel().trim()));
+    this.toastService.success(
+      this.dict().timerStarted.replace('{label}', this.timerLabel().trim())
+    );
     this.closeTimerModal();
   }
 

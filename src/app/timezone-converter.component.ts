@@ -211,7 +211,8 @@ export class TimezoneConverterComponent implements OnInit, OnDestroy {
   private handleCityKeydown(event: KeyboardEvent, cities: City[], direction: 'from' | 'to'): void {
     if (!cities || cities.length === 0) return;
 
-    const currentIndex = direction === 'from' ? this.highlightedFromIndex() : this.highlightedToIndex();
+    const currentIndex =
+      direction === 'from' ? this.highlightedFromIndex() : this.highlightedToIndex();
     const setIndex = (index: number) => {
       if (direction === 'from') {
         this.highlightedFromIndex.set(index);
@@ -235,7 +236,11 @@ export class TimezoneConverterComponent implements OnInit, OnDestroy {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (currentIndex >= 0) {
-        direction === 'from' ? this.selectFromCity(cities[currentIndex]) : this.selectToCity(cities[currentIndex]);
+        if (direction === 'from') {
+          this.selectFromCity(cities[currentIndex]);
+        } else {
+          this.selectToCity(cities[currentIndex]);
+        }
       }
     } else if (event.key === 'Escape') {
       event.preventDefault();
@@ -261,11 +266,18 @@ export class TimezoneConverterComponent implements OnInit, OnDestroy {
 
   // Format helpers
   formatTime(date: Date): string {
-    return this.converterService.formatTime(date, '24h', this.converterService.getCityTimeZone(this.convertedResult()!.fromCity));
+    return this.converterService.formatTime(
+      date,
+      '24h',
+      this.converterService.getCityTimeZone(this.convertedResult()!.fromCity)
+    );
   }
 
   formatDate(date: Date): string {
-    return this.converterService.formatDate(date, this.converterService.getCityTimeZone(this.convertedResult()!.fromCity));
+    return this.converterService.formatDate(
+      date,
+      this.converterService.getCityTimeZone(this.convertedResult()!.fromCity)
+    );
   }
 
   getOffsetInfo(): string {
@@ -292,7 +304,11 @@ export class TimezoneConverterComponent implements OnInit, OnDestroy {
   }
 
   getCityTime(date: Date, city: City): string {
-    return this.converterService.formatTime(date, '24h', this.converterService.getCityTimeZone(city));
+    return this.converterService.formatTime(
+      date,
+      '24h',
+      this.converterService.getCityTimeZone(city)
+    );
   }
 
   getCityDate(date: Date, city: City): string {

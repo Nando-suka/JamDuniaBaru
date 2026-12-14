@@ -8,7 +8,7 @@ import { LanguageService } from './languange.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './analog-clock.component.html',
-  styleUrl: './analog-clock.component.css'
+  styleUrl: './analog-clock.component.css',
 })
 
 // clsss of anaalog componwnt
@@ -53,7 +53,6 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
       return null;
     }
   }
-
 
   // Destroy the ng on cancek animation on the following option that givenn.
   ngOnDestroy(): void {
@@ -101,7 +100,9 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.unsubscribeFrames = this.analogClockService.subscribeToFrames(() => this.updateClockHands());
+    this.unsubscribeFrames = this.analogClockService.subscribeToFrames(() =>
+      this.updateClockHands()
+    );
   }
 
   private stopUpdates(): void {
@@ -120,7 +121,7 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
    */
   getHourHandStyle(): { transform: string } {
     return {
-      transform: `rotate(${this.clockHandAngles.hour}deg)`
+      transform: `rotate(${this.clockHandAngles.hour}deg)`,
     };
   }
 
@@ -129,7 +130,7 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
    */
   getMinuteHandStyle(): { transform: string } {
     return {
-      transform: `rotate(${this.clockHandAngles.minute}deg)`
+      transform: `rotate(${this.clockHandAngles.minute}deg)`,
     };
   }
 
@@ -138,7 +139,7 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
    */
   getSecondHandStyle(): { transform: string } {
     return {
-      transform: `rotate(${this.clockHandAngles.second}deg)`
+      transform: `rotate(${this.clockHandAngles.second}deg)`,
     };
   }
 
@@ -148,7 +149,7 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
   getMarkerStyle(index: number): { transform: string } {
     const angle = index * 30;
     return {
-      transform: `rotate(${angle}deg)`
+      transform: `rotate(${angle}deg)`,
     };
   }
 
@@ -158,7 +159,7 @@ export class AnalogClockComponent implements OnInit, OnDestroy {
   getLabelStyle(index: number): { transform: string } {
     const angle = index * 30;
     return {
-      transform: `rotate(${angle}deg) translateY(-70px) rotate(-${angle}deg)`
+      transform: `rotate(${angle}deg) translateY(-70px) rotate(-${angle}deg)`,
     };
   }
 

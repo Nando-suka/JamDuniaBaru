@@ -7,7 +7,6 @@
     [class.converter-mode-container]="showTimezoneConverter()"
     [attr.inert]="showToolsSheet() ? '' : null"
   >
-
     <!-- Floating Controls -->
     <div class="floating-controls" [class.mobile-tools-shell]="isMobileView()">
       <button
@@ -29,7 +28,9 @@
           <button
             class="control-btn"
             [title]="timeFormat() === '24h' ? 'Ubah ke Format 12 Jam' : 'Ubah ke Format 24 Jam'"
-            [attr.aria-label]="timeFormat() === '24h' ? 'Switch to 12-hour format' : 'Switch to 24-hour format'"
+            [attr.aria-label]="
+              timeFormat() === '24h' ? 'Switch to 12-hour format' : 'Switch to 24-hour format'
+            "
             (click)="toggleTimeFormat()"
           >
             {{ timeFormat() }}
@@ -41,20 +42,38 @@
             [class.active]="facade.showFavoritesOnly()"
             (click)="facade.toggleFavoritesOnly()"
             [title]="facade.showFavoritesOnly() ? dict().showAllCities : 'Tampilkan Favorit Saja'"
-            [attr.aria-label]="facade.showFavoritesOnly() ? dict().showAllCities : 'Tampilkan Favorit Saja'"
+            [attr.aria-label]="
+              facade.showFavoritesOnly() ? dict().showAllCities : 'Tampilkan Favorit Saja'
+            "
           >
             <span aria-hidden="true">❤️</span>
-            <span *ngIf="favoritesService.getFavoritesCount() > 0" class="badge">{{ favoritesService.getFavoritesCount() }}</span>
+            <span *ngIf="favoritesService.getFavoritesCount() > 0" class="badge">{{
+              favoritesService.getFavoritesCount()
+            }}</span>
           </button>
 
           <!-- Theme -->
-          <button class="control-btn" (click)="toggleTheme()" [title]="themeService.currentTheme() === 'light' ? 'Aktifkan Dark Mode' : 'Aktifkan Light Mode'" [attr.aria-label]="themeService.currentTheme() === 'light' ? 'Aktifkan Dark Mode' : 'Aktifkan Light Mode'">
+          <button
+            class="control-btn"
+            (click)="toggleTheme()"
+            [title]="
+              themeService.currentTheme() === 'light' ? 'Aktifkan Dark Mode' : 'Aktifkan Light Mode'
+            "
+            [attr.aria-label]="
+              themeService.currentTheme() === 'light' ? 'Aktifkan Dark Mode' : 'Aktifkan Light Mode'
+            "
+          >
             <span *ngIf="themeService.currentTheme() === 'light'" aria-hidden="true">🌙</span>
             <span *ngIf="themeService.currentTheme() === 'dark'" aria-hidden="true">☀️</span>
           </button>
 
           <!-- Alarm & Timer -->
-          <button class="control-btn" (click)="showAlarmTimer.set(!showAlarmTimer())" title="Alarm & Timer" aria-label="Open alarm and timer">
+          <button
+            class="control-btn"
+            (click)="showAlarmTimer.set(!showAlarmTimer())"
+            title="Alarm & Timer"
+            aria-label="Open alarm and timer"
+          >
             <span aria-hidden="true">🔔⏱️</span>
           </button>
 
@@ -63,26 +82,52 @@
             class="control-btn converter-toggle"
             (click)="toggleTimezoneConverter()"
             [class.active]="showTimezoneConverter()"
-            [title]="showTimezoneConverter() ? 'Sembunyikan konverter zona waktu' : 'Tampilkan konverter zona waktu'"
-            [attr.aria-label]="showTimezoneConverter() ? 'Sembunyikan konverter zona waktu' : 'Tampilkan konverter zona waktu'"
+            [title]="
+              showTimezoneConverter()
+                ? 'Sembunyikan konverter zona waktu'
+                : 'Tampilkan konverter zona waktu'
+            "
+            [attr.aria-label]="
+              showTimezoneConverter()
+                ? 'Sembunyikan konverter zona waktu'
+                : 'Tampilkan konverter zona waktu'
+            "
           >
             <span aria-hidden="true">🌐</span>
           </button>
         </ng-container>
 
         <!-- Analog Clock -->
-        <button class="control-btn" (click)="toggleAnalogClock()" [class.active]="showAnalogClock()" [title]="showAnalogClock() ? 'Kembali ke daftar' : 'Tampilkan jam analog'" [attr.aria-label]="showAnalogClock() ? 'Kembali ke daftar' : 'Tampilkan jam analog'">
+        <button
+          class="control-btn"
+          (click)="toggleAnalogClock()"
+          [class.active]="showAnalogClock()"
+          [title]="showAnalogClock() ? 'Kembali ke daftar' : 'Tampilkan jam analog'"
+          [attr.aria-label]="showAnalogClock() ? 'Kembali ke daftar' : 'Tampilkan jam analog'"
+        >
           <span aria-hidden="true">🕐</span>
         </button>
 
         <!-- World Map View -->
-        <button class="control-btn" (click)="toggleMapView()" [class.active]="showMapView()" [title]="showMapView() ? 'Kembali ke daftar' : 'Tampilkan peta dunia'" [attr.aria-label]="showMapView() ? 'Kembali ke daftar' : 'Tampilkan peta dunia'">
+        <button
+          class="control-btn"
+          (click)="toggleMapView()"
+          [class.active]="showMapView()"
+          [title]="showMapView() ? 'Kembali ke daftar' : 'Tampilkan peta dunia'"
+          [attr.aria-label]="showMapView() ? 'Kembali ke daftar' : 'Tampilkan peta dunia'"
+        >
           <span aria-hidden="true">🌍</span>
         </button>
       </ng-container>
     </div>
 
-    <div *ngIf="actionFeedback()" class="action-feedback" role="status" aria-live="polite" aria-atomic="true">
+    <div
+      *ngIf="actionFeedback()"
+      class="action-feedback"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       {{ actionFeedback() }}
     </div>
 
@@ -125,18 +170,70 @@
           </div>
           <div class="world-map-container" role="region" aria-labelledby="world-map-title">
             <div class="map-zoom-controls" role="group" [attr.aria-label]="dict().mapZoomControls">
-              <button type="button" [attr.aria-label]="dict().zoomOut" [disabled]="mapZoom() <= 1" (click)="zoomMapOut()">−</button>
+              <button
+                type="button"
+                [attr.aria-label]="dict().zoomOut"
+                [disabled]="mapZoom() <= 1"
+                (click)="zoomMapOut()"
+              >
+                −
+              </button>
               <span aria-live="off">{{ mapZoomPercent() }}%</span>
-              <button type="button" [attr.aria-label]="dict().zoomIn" [disabled]="mapZoom() >= 2.5" (click)="zoomMapIn()">+</button>
-              <button type="button" [attr.aria-label]="dict().resetMapZoom" [disabled]="mapZoom() === 1" (click)="resetMapZoom()">{{ dict().resetMapZoom }}</button>
+              <button
+                type="button"
+                [attr.aria-label]="dict().zoomIn"
+                [disabled]="mapZoom() >= 2.5"
+                (click)="zoomMapIn()"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                [attr.aria-label]="dict().resetMapZoom"
+                [disabled]="mapZoom() === 1"
+                (click)="resetMapZoom()"
+              >
+                {{ dict().resetMapZoom }}
+              </button>
             </div>
-            <div class="world-map" [style.transform]="'scale(' + mapZoom() + ')'" (click)="clearMapSelection()">
-              <svg class="world-map-land" viewBox="0 0 1000 500" aria-hidden="true" focusable="false" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.72" fill="rgba(31,104,87,.48)" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round">
-                <path d="M80 118 126 82 194 72 245 96 270 139 245 164 208 155 184 181 145 170 117 194 84 176 57 145Z" />
-                <path d="M258 206 304 216 331 256 327 298 300 336 278 390 248 414 232 383 246 337 229 301 241 264Z" />
-                <path d="M439 111 493 82 554 88 579 113 622 119 641 146 607 165 565 158 538 179 493 166 458 183 426 158Z" />
-                <path d="M474 195 517 190 548 216 567 263 553 305 524 326 504 365 478 345 469 303 447 270 455 226Z" />
-                <path d="M624 191 676 169 725 178 749 207 798 207 836 235 871 278 849 306 805 296 773 316 729 296 699 310 669 284 634 271 611 235Z" />
+            <div
+              class="world-map"
+              [style.transform]="'scale(' + mapZoom() + ')'"
+              (click)="clearMapSelection()"
+            >
+              <svg
+                class="world-map-land"
+                viewBox="0 0 1000 500"
+                aria-hidden="true"
+                focusable="false"
+                style="
+                  position: absolute;
+                  inset: 0;
+                  width: 100%;
+                  height: 100%;
+                  pointer-events: none;
+                  opacity: 0.72;
+                "
+                fill="rgba(31,104,87,.48)"
+                stroke="rgba(255,255,255,.55)"
+                stroke-width="3"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M80 118 126 82 194 72 245 96 270 139 245 164 208 155 184 181 145 170 117 194 84 176 57 145Z"
+                />
+                <path
+                  d="M258 206 304 216 331 256 327 298 300 336 278 390 248 414 232 383 246 337 229 301 241 264Z"
+                />
+                <path
+                  d="M439 111 493 82 554 88 579 113 622 119 641 146 607 165 565 158 538 179 493 166 458 183 426 158Z"
+                />
+                <path
+                  d="M474 195 517 190 548 216 567 263 553 305 524 326 504 365 478 345 469 303 447 270 455 226Z"
+                />
+                <path
+                  d="M624 191 676 169 725 178 749 207 798 207 836 235 871 278 849 306 805 296 773 316 729 296 699 310 669 284 634 271 611 235Z"
+                />
                 <path d="M852 362 899 349 937 369 944 399 912 418 870 408 844 389Z" />
               </svg>
               <button
@@ -159,7 +256,10 @@
             <h4 id="map-city-list-title">{{ dict().chooseCity }}</h4>
             <div class="map-city-list-grid">
               <button
-                *ngFor="let city of mapLocations.slice(0, facade.itemsToShow()); trackBy: trackByLocationName"
+                *ngFor="
+                  let city of mapLocations.slice(0, facade.itemsToShow());
+                  trackBy: trackByLocationName
+                "
                 type="button"
                 class="map-city-list-item"
                 [class.selected]="activeMapCity() === city.name"
@@ -193,7 +293,15 @@
           <button type="button" (click)="clearSearch()" aria-label="Remove selected city">×</button>
         </div>
         <div class="search-container">
-          <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg
+            class="search-icon"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.35-4.35"></path>
           </svg>
@@ -206,8 +314,22 @@
             (input)="updateSearchQuery($any($event.target).value)"
             (keydown.escape)="clearSearch()"
           />
-          <button *ngIf="searchService.searchQuery()" type="button" class="search-clear-btn" (click)="clearSearch()" title="Clear search" aria-label="Clear search">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button
+            *ngIf="searchService.searchQuery()"
+            type="button"
+            class="search-clear-btn"
+            (click)="clearSearch()"
+            title="Clear search"
+            aria-label="Clear search"
+          >
+            <svg
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -226,7 +348,12 @@
       <app-timezone-converter *ngIf="showTimezoneConverter()"></app-timezone-converter>
 
       <!-- Display Result or No Results Message -->
-      <ng-container *ngIf="facade.showFavoritesOnly() && facade.filteredLocations().length === 0; else searchOrClockList">
+      <ng-container
+        *ngIf="
+          facade.showFavoritesOnly() && facade.filteredLocations().length === 0;
+          else searchOrClockList
+        "
+      >
         <div class="empty-state favorites-empty-state">
           <p>{{ dict().noFavoriteCities }}</p>
           <button class="reset-search-btn" type="button" (click)="showAllCities()">
@@ -236,21 +363,30 @@
       </ng-container>
 
       <ng-template #searchOrClockList>
-        <ng-container *ngIf="facade.filteredLocations().length === 0 && searchService.searchQuery(); else clockList">
-        <div class="no-results">
-          <p>Tidak ada kota yang cocok dengan "<strong>{{ searchService.searchQuery() }}</strong>"</p>
+        <ng-container
+          *ngIf="
+            facade.filteredLocations().length === 0 && searchService.searchQuery();
+            else clockList
+          "
+        >
+          <div class="no-results">
+            <p>
+              Tidak ada kota yang cocok dengan "<strong>{{ searchService.searchQuery() }}</strong
+              >"
+            </p>
 
-          <button class="reset-search-btn" (click)="clearSearch()">
-            Coba Cari Lagi
-          </button>
-        </div>
+            <button class="reset-search-btn" (click)="clearSearch()">Coba Cari Lagi</button>
+          </div>
         </ng-container>
       </ng-template>
 
       <ng-template #clockList>
         <div class="clock-list" [ngClass]="getViewModeClass()">
           <div
-            *ngFor="let loc of facade.filteredLocations().slice(0, facade.itemsToShow()); trackBy: trackByLocationName"
+            *ngFor="
+              let loc of facade.filteredLocations().slice(0, facade.itemsToShow());
+              trackBy: trackByLocationName
+            "
             class="location"
             [class.fade-in]="facade.getRecentlyAdded()() === loc.name"
             [class.fade-out]="facade.getRecentlyRemoved()() === loc.name"
@@ -267,22 +403,52 @@
               class="favorite-btn"
               [class.favorited]="favoritesService.isFavorite(loc)"
               (click)="toggleFavorite(loc)"
-              [attr.aria-label]="favoritesService.isFavorite(loc) ? 'Remove ' + loc.name + ' from favorites' : 'Add ' + loc.name + ' to favorites'"
+              [attr.aria-label]="
+                favoritesService.isFavorite(loc)
+                  ? 'Remove ' + loc.name + ' from favorites'
+                  : 'Add ' + loc.name + ' to favorites'
+              "
               [attr.aria-pressed]="favoritesService.isFavorite(loc)"
-              [title]="favoritesService.isFavorite(loc) ? 'Remove from favorites' : 'Add to favorites'"
+              [title]="
+                favoritesService.isFavorite(loc) ? 'Remove from favorites' : 'Add to favorites'
+              "
             >
-              <svg *ngIf="favoritesService.isFavorite(loc)" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              <svg
+                *ngIf="favoritesService.isFavorite(loc)"
+                width="20"
+                height="20"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                ></path>
               </svg>
-              <svg *ngIf="!favoritesService.isFavorite(loc)" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              <svg
+                *ngIf="!favoritesService.isFavorite(loc)"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                ></path>
               </svg>
             </button>
           </div>
         </div>
 
         <!-- Loading State -->
-        <div *ngIf="facade.isLoading()" class="loading-container" role="status" aria-live="polite" aria-label="Loading cities">
+        <div
+          *ngIf="facade.isLoading()"
+          class="loading-container"
+          role="status"
+          aria-live="polite"
+          aria-label="Loading cities"
+        >
           <div class="skeleton-list" aria-hidden="true">
             <div class="skeleton-location" *ngFor="let skeleton of [1, 2, 3, 4]">
               <span class="skeleton-line skeleton-city"></span>
@@ -294,7 +460,12 @@
         </div>
 
         <!-- Load More Button -->
-        <button *ngIf="!facade.isLoading() && facade.itemsToShow() < facade.filteredLocations().length" class="load-more-btn" (click)="facade.loadMore()" [disabled]="facade.isLoading()">
+        <button
+          *ngIf="!facade.isLoading() && facade.itemsToShow() < facade.filteredLocations().length"
+          class="load-more-btn"
+          (click)="facade.loadMore()"
+          [disabled]="facade.isLoading()"
+        >
           <span>⧬ Muat Lebih Banyak</span>
         </button>
 
@@ -304,20 +475,46 @@
     </ng-template>
 
     <!-- Tombol Scroll to Top: hanya tampil saat user menggulir; mobile-position lebih atas agar tidak menutupi center -->
-    <button *ngIf="scrollVisible()" class="scroll-to-top-btn" (click)="scrollToTop()" title="Kembali ke atas" aria-label="Scroll to top">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      *ngIf="scrollVisible()"
+      class="scroll-to-top-btn"
+      (click)="scrollToTop()"
+      title="Kembali ke atas"
+      aria-label="Scroll to top"
+    >
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <polyline points="18 15 12 9 6 15"></polyline>
         <line x1="12" y1="21" x2="12" y2="9"></line>
       </svg>
     </button>
 
     <!-- Mobile helper label that appears briefly after tapping the button -->
-    <span *ngIf="scrollLabelVisible()" class="scroll-to-top-label" aria-hidden="true">Scroll to top</span>
+    <span *ngIf="scrollLabelVisible()" class="scroll-to-top-label" aria-hidden="true"
+      >Scroll to top</span
+    >
   </div>
 
   <ng-container *ngIf="isMobileView() && showToolsSheet()">
     <div class="mobile-tools-backdrop" aria-hidden="true" (click)="closeToolsSheet()"></div>
-    <div class="mobile-tools-sheet" id="mobile-tools-sheet" role="dialog" aria-modal="true" aria-label="Tools menu" aria-labelledby="mobile-tools-title" tabindex="-1" (keydown)="handleToolsSheetKeydown($event)">
+    <div
+      class="mobile-tools-sheet"
+      id="mobile-tools-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Tools menu"
+      aria-labelledby="mobile-tools-title"
+      tabindex="-1"
+      (keydown)="handleToolsSheetKeydown($event)"
+    >
       <div class="mobile-tools-header" id="mobile-tools-title">Quick tools</div>
       <div class="mobile-tools-grid">
         <button type="button" class="mobile-tool-btn" (click)="handleToolAction('format')">

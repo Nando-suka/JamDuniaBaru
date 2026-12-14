@@ -10,7 +10,7 @@ describe('AlarmNextOccurrenceService', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2024-12-11T10:00:00'));
     TestBed.configureTestingModule({
-      providers: [AlarmNextOccurrenceService, LanguageService]
+      providers: [AlarmNextOccurrenceService, LanguageService],
     });
     service = TestBed.inject(AlarmNextOccurrenceService);
   });

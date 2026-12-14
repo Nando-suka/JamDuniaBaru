@@ -15,7 +15,7 @@ export interface ClockHandAngles {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AnalogClockService {
   private readonly timeFormatters = new Map<string, Intl.DateTimeFormat>();
@@ -33,7 +33,7 @@ export class AnalogClockService {
     showSeconds: true,
     size: 'medium',
     design: 'modern',
-    use24Hour: true
+    use24Hour: true,
   });
 
   /**
@@ -98,7 +98,7 @@ export class AnalogClockService {
     return {
       hour: hourAngle,
       minute: minuteAngle,
-      second: secondAngle
+      second: secondAngle,
     };
   }
 
@@ -141,9 +141,9 @@ export class AnalogClockService {
     const sizes: Array<'small' | 'medium' | 'large'> = ['small', 'medium', 'large'];
     const current = this.clockConfig().size;
     const nextIndex = (sizes.indexOf(current) + 1) % sizes.length;
-    this.clockConfig.update(config => ({
+    this.clockConfig.update((config) => ({
       ...config,
-      size: sizes[nextIndex]
+      size: sizes[nextIndex],
     }));
   }
 
@@ -151,12 +151,16 @@ export class AnalogClockService {
    * Toggle clock design
    */
   toggleDesign(): void {
-    const designs: Array<'traditional' | 'modern' | 'minimal'> = ['traditional', 'modern', 'minimal'];
+    const designs: Array<'traditional' | 'modern' | 'minimal'> = [
+      'traditional',
+      'modern',
+      'minimal',
+    ];
     const current = this.clockConfig().design;
     const nextIndex = (designs.indexOf(current) + 1) % designs.length;
-    this.clockConfig.update(config => ({
+    this.clockConfig.update((config) => ({
       ...config,
-      design: designs[nextIndex]
+      design: designs[nextIndex],
     }));
   }
 
@@ -164,9 +168,9 @@ export class AnalogClockService {
    * Set specific configuration
    */
   setConfig(config: Partial<AnalogClockConfig>): void {
-    this.clockConfig.update(current => ({
+    this.clockConfig.update((current) => ({
       ...current,
-      ...config
+      ...config,
     }));
   }
 
@@ -174,9 +178,9 @@ export class AnalogClockService {
    * Toggle seconds visibility
    */
   toggleSeconds(): void {
-    this.clockConfig.update(config => ({
+    this.clockConfig.update((config) => ({
       ...config,
-      showSeconds: !config.showSeconds
+      showSeconds: !config.showSeconds,
     }));
   }
 
@@ -184,9 +188,9 @@ export class AnalogClockService {
    * Toggle labels visibility
    */
   toggleLabels(): void {
-    this.clockConfig.update(config => ({
+    this.clockConfig.update((config) => ({
       ...config,
-      showLabels: !config.showLabels
+      showLabels: !config.showLabels,
     }));
   }
 
@@ -236,7 +240,10 @@ export class AnalogClockService {
     return date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date(0);
   }
 
-  private getTimeParts(date: Date, timeZone: string): { hours: number; minutes: number; seconds: number } {
+  private getTimeParts(
+    date: Date,
+    timeZone: string
+  ): { hours: number; minutes: number; seconds: number } {
     const parts = this.getTimeFormatter(timeZone).formatToParts(this.normalizeDate(date));
     const getPart = (type: 'hour' | 'minute' | 'second') =>
       Number(parts.find((part) => part.type === type)?.value ?? 0);
@@ -283,6 +290,6 @@ export class AnalogClockService {
    * Get array of hour markers (1-12)
    */
   getHourMarkers(): number[] {
-    return Array.from({ length: 12 }, (_, i) => i === 0 ? 12 : i);
+    return Array.from({ length: 12 }, (_, i) => (i === 0 ? 12 : i));
   }
 }

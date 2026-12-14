@@ -77,7 +77,11 @@ describe('AlarmTimerService', () => {
       });
 
       vi.advanceTimersByTime(1000);
-      expect(service.timers()[0]).toMatchObject({ remaining: 1, isRunning: true, state: 'running' });
+      expect(service.timers()[0]).toMatchObject({
+        remaining: 1,
+        isRunning: true,
+        state: 'running',
+      });
 
       vi.advanceTimersByTime(1000);
       expect(service.timers()).toHaveLength(1);
@@ -100,13 +104,27 @@ describe('AlarmTimerService', () => {
     localStorage.setItem(
       'jam-dunia-alarms',
       JSON.stringify([
-        { id: 'a1', time: '07:30', label: 'Morning', repeat: true, repeatDays: [], sound: 'chime', snoozeMinutes: 5, enabled: false },
+        {
+          id: 'a1',
+          time: '07:30',
+          label: 'Morning',
+          repeat: true,
+          repeatDays: [],
+          sound: 'chime',
+          snoozeMinutes: 5,
+          enabled: false,
+        },
       ])
     );
 
     const svc = new AlarmTimerService();
     expect(svc.alarms()).toHaveLength(1);
-    expect(svc.alarms()[0]).toMatchObject({ id: 'a1', time: '07:30', label: 'Morning', repeat: true });
+    expect(svc.alarms()[0]).toMatchObject({
+      id: 'a1',
+      time: '07:30',
+      label: 'Morning',
+      repeat: true,
+    });
     expect(svc.alarms()[0].date).toBeUndefined();
   });
 
@@ -114,7 +132,16 @@ describe('AlarmTimerService', () => {
     localStorage.setItem(
       'jam-dunia-alarms',
       JSON.stringify([
-        { id: 'a2', time: '07:30', label: 'One-time', repeat: false, repeatDays: [], sound: 'chime', snoozeMinutes: 5, enabled: false },
+        {
+          id: 'a2',
+          time: '07:30',
+          label: 'One-time',
+          repeat: false,
+          repeatDays: [],
+          sound: 'chime',
+          snoozeMinutes: 5,
+          enabled: false,
+        },
       ])
     );
 
