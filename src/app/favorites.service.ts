@@ -18,11 +18,39 @@ export class FavoritesService {
   private loadFavoritesFromStorage(): City[] {
     try {
       const stored = localStorage.getItem(this.STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
+      if (!stored) return [];
+      const parsed: unknown = JSON.parse(stored);
+      // Persisted data is untrusted: discard anything that is not a
+      // well-formed city list instead of letting it corrupt rendering.
+      if (!Array.isArray(parsed)) return [];
+      return parsed.flatMap((entry) => {
+        if (!this.isValidCity(entry)) return [];
+        return [
+          {
+            name: entry.name,
+            lat: entry.lat,
+            lon: entry.lon,
+            ...(typeof entry.timeZone === 'string' ? { timeZone: entry.timeZone } : {}),
+          },
+        ];
+      });
     } catch (error) {
       console.error('Error loading favorites from storage:', error);
       return [];
     }
+  }
+
+  private isValidCity(entry: unknown): entry is City {
+    if (typeof entry !== 'object' || entry === null) return false;
+    const candidate = entry as Partial<City>;
+    return (
+      typeof candidate.name === 'string' &&
+      candidate.name.trim().length > 0 &&
+      typeof candidate.lat === 'number' &&
+      Number.isFinite(candidate.lat) &&
+      typeof candidate.lon === 'number' &&
+      Number.isFinite(candidate.lon)
+    );
   }
 
   /**

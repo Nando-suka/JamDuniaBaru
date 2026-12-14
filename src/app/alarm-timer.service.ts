@@ -23,7 +23,7 @@ export class AlarmTimerService {
 
   async checkNotificationPermission(): Promise<void> {
     if ('Notification' in window) {
-      this.notificationPermission.set(Notification.permission);
+      this.notificationPermission.set(window.Notification.permission);
     }
   }
 
@@ -34,7 +34,7 @@ export class AlarmTimerService {
     }
 
     try {
-      const permission = await Notification.requestPermission();
+      const permission = await window.Notification.requestPermission();
       this.notificationPermission.set(permission);
       return permission === 'granted';
     } catch (error) {
@@ -50,7 +50,7 @@ export class AlarmTimerService {
     }
 
     try {
-      new Notification(title, {
+      new window.Notification(title, {
         body,
         icon: icon || '/favicon.ico',
         tag: 'jam-dunia-alarm',

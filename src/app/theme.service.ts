@@ -15,14 +15,23 @@ export class ThemeService {
   }
 
   private getInitialTheme(): 'light' | 'dark' {
-    // Cek localStorage terlebih dahulu
-    const savedTheme = localStorage.getItem(this.THEME_KEY) as 'light' | 'dark';
-    if (savedTheme) {
-      return savedTheme;
+    // Cek localStorage terlebih dahulu; storage may be unavailable
+    // (blocked cookies, private mode, SSR), so never let it break boot.
+    try {
+      const savedTheme = localStorage.getItem(this.THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        return savedTheme;
+      }
+    } catch {
+      // Fall through to the system preference below.
     }
 
     // Jika tidak ada, cek preferensi sistem
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
       return 'dark';
     }
 
@@ -38,7 +47,11 @@ export class ThemeService {
   setTheme(theme: 'light' | 'dark'): void {
     this.currentTheme.set(theme);
     this.applyTheme(theme);
-    localStorage.setItem(this.THEME_KEY, theme);
+    try {
+      localStorage.setItem(this.THEME_KEY, theme);
+    } catch {
+      // Persistence is best-effort; the in-memory theme already applied.
+    }
   }
 
   // a;ways the private theme and apply the theme with adjusting the path.
