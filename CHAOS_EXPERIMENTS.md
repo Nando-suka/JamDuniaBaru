@@ -60,6 +60,12 @@ game-day paging drills. Adopt when a deployed environment with SLOs exists.
 - 2026-12-14 — Re-run after fixes: 8/8 experiments pass. Full suite
   67/67 green (59 pre-existing + 8 experiments), lint 0 errors,
   format check clean, build OK. Steady state restored.
+- 2026-12-15 — Persisted-state hardening + DST edges: converter storage
+  validation now enforces −90 ≤ lat ≤ 90, −180 ≤ lon ≤ 180, known-city
+  names only, and canonicalizes zones through `CITY_TIME_ZONES` (persisted
+  `timeZone` never trusted). Added DST spring-forward gap rejection,
+  fall-back first-occurrence resolution, invalid date/time rejection, and
+  manual/current mode-switch tests to `timezone-converter.service.spec.ts`.
 
 ## Next candidates (not yet run)
 
@@ -67,4 +73,3 @@ game-day paging drills. Adopt when a deployed environment with SLOs exists.
   next-occurrence and timer cleanup stay sane.
 - Storage quota mid-session: writes start throwing after successful reads.
 - Rapid retrigger storms on `startTimer`/alarm edits (duplicate intervals).
-- Invalid IANA zone in persisted converter/favorite cities reaching `Intl`.

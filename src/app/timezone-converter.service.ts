@@ -319,8 +319,8 @@ export class TimezoneConverterService {
         return;
       }
 
-      this.selectedFromCity.set(parsed.fromCity);
-      this.selectedToCity.set(parsed.toCity);
+      this.selectedFromCity.set(parsed.fromCity ? this.toCanonicalCity(parsed.fromCity) : null);
+      this.selectedToCity.set(parsed.toCity ? this.toCanonicalCity(parsed.toCity) : null);
       this.inputTime.set(parsed.inputTime || '00:00');
       this.inputDate.set(parsed.inputDate || this.todayLocalDate());
       this.useCurrentTime.set(parsed.useCurrentTime ?? true);
@@ -344,19 +344,18 @@ export class TimezoneConverterService {
     const isCity = (item: unknown): item is City => {
       if (!this.hasCityShape(item)) return false;
       const record = item as Record<string, unknown>;
-      if (typeof record['name'] !== 'string') return false;
-      if (typeof record['lat'] !== 'number' || !Number.isFinite(record['lat'])) return false;
-      if (typeof record['lon'] !== 'number' || !Number.isFinite(record['lon'])) return false;
+      const name = record['name'];
+      const lat = record['lat'];
+      const lon = record['lon'];
 
-      const tz =
-        typeof record['timeZone'] === 'string'
-          ? record['timeZone']
-          : CITY_TIME_ZONES[record['name'] as string];
-
-      if (typeof tz !== 'string') return false;
-      try {
-        new Intl.DateTimeFormat('en-US', { timeZone: tz });
-      } catch {
+      // Only known cities are accepted, and coordinates must describe a
+      // real place on Earth. The persisted timeZone is never trusted; the
+      // canonical zone comes from CITY_TIME_ZONES on load.
+      if (typeof name !== 'string' || !(name in CITY_TIME_ZONES)) return false;
+      if (typeof lat !== 'number' || !Number.isFinite(lat) || lat < -90 || lat > 90) {
+        return false;
+      }
+      if (typeof lon !== 'number' || !Number.isFinite(lon) || lon < -180 || lon > 180) {
         return false;
       }
       return true;
@@ -369,6 +368,15 @@ export class TimezoneConverterService {
       typeof inputDate === 'string' &&
       typeof useCurrentTime === 'boolean'
     );
+  }
+
+  private toCanonicalCity(city: City): City {
+    return {
+      name: city.name,
+      lat: city.lat,
+      lon: city.lon,
+      timeZone: CITY_TIME_ZONES[city.name] ?? getCityTimeZone(city),
+    };
   }
 
   private hasCityShape(value: unknown): value is Partial<City> {
