@@ -40,7 +40,12 @@ export class AlarmTimerComponent {
   snoozeMinutes = signal(5);
 
   hasSelectedDays = computed(() => this.repeatDays().length > 0);
-  alarmTimeError = computed(() => (this.alarmTime() ? '' : this.dict().alarmTimeRequired));
+  alarmTimeError = computed(() => {
+    const time = this.alarmTime();
+    if (!time) return this.dict().alarmTimeRequired;
+    if (!this.alarmTimerService.isValidTime(time)) return this.dict().alarmTimeRequired;
+    return '';
+  });
   alarmLabelError = computed(() => {
     const label = this.alarmLabel().trim();
     if (!label) return this.dict().alarmNameRequired;
@@ -49,8 +54,10 @@ export class AlarmTimerComponent {
   });
   alarmDateError = computed(() => {
     if (this.repeatMode() !== 'never') return '';
-    if (!this.alarmDate()) return this.dict().alarmDateRequired;
-    return this.alarmDate() < this.getTodayDate() ? this.dict().alarmDatePast : '';
+    const date = this.alarmDate();
+    if (!date) return this.dict().alarmDateRequired;
+    if (!this.alarmTimerService.isValidDate(date)) return this.dict().alarmDateRequired;
+    return date < this.getTodayDate() ? this.dict().alarmDatePast : '';
   });
   snoozeError = computed(() =>
     Number.isInteger(this.snoozeMinutes()) &&
@@ -72,18 +79,18 @@ export class AlarmTimerComponent {
     const time = this.alarmTime() || '--:--';
 
     if (this.repeatMode() === 'never') {
-      return `"${label}" pukul ${time}, ${this.formatDateSummary(this.alarmDate())}`;
+      return `"${label}" ${this.dict().at} ${time}, ${this.formatDateSummary(this.alarmDate())}`;
     }
 
     if (this.repeatMode() === 'daily') {
-      return `"${label}" pukul ${time}, setiap hari`;
+      return `"${label}" ${this.dict().at} ${time}, ${this.dict().everyDay}`;
     }
 
     if (!this.repeatDays().length) {
-      return `"${label}" pukul ${time}, pilih hari pengulangan`;
+      return `"${label}" ${this.dict().at} ${time}, ${this.dict().chooseRepeatDays}`;
     }
 
-    return `"${label}" pukul ${time}, setiap ${this.formatDayList(this.repeatDays())}`;
+    return `"${label}" ${this.dict().at} ${time}, ${this.dict().every} ${this.formatDayList(this.repeatDays())}`;
   });
 
   timerHours = signal(0);
@@ -124,25 +131,9 @@ export class AlarmTimerComponent {
     { label: '1 jam', minutes: 60 },
   ];
 
-  weekDays = [
-    { label: 'Min', value: 'sun' as AlarmDay },
-    { label: 'Sen', value: 'mon' as AlarmDay },
-    { label: 'Sel', value: 'tue' as AlarmDay },
-    { label: 'Rab', value: 'wed' as AlarmDay },
-    { label: 'Kam', value: 'thu' as AlarmDay },
-    { label: 'Jum', value: 'fri' as AlarmDay },
-    { label: 'Sab', value: 'sat' as AlarmDay },
-  ];
-
-  dayLabels: Record<AlarmDay, string> = {
-    sun: 'Minggu',
-    mon: 'Senin',
-    tue: 'Selasa',
-    wed: 'Rabu',
-    thu: 'Kamis',
-    fri: 'Jumat',
-    sat: 'Sabtu',
-  };
+  weekDays: AlarmDay[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  dayLabels = computed(() => this.langService.text().alarmDayLabels);
+  dayShortLabels = computed(() => this.langService.text().alarmDayShortLabels);
 
   alarms = this.alarmTimerService.alarms;
   activeTimers = this.alarmTimerService.activeTimers;
@@ -320,10 +311,10 @@ export class AlarmTimerComponent {
 
   formatRepeatDays(days: AlarmDay[] | undefined): string {
     if (!days?.length) {
-      return 'Setiap hari';
+      return this.dict().everyDay;
     }
 
-    return days.map((day) => this.dayLabels[day] || day).join(', ');
+    return days.map((day) => this.dayLabels()[day] || day).join(', ');
   }
 
   private resetAlarmForm(): void {
@@ -448,10 +439,12 @@ export class AlarmTimerComponent {
   }
 
   private formatDayList(days: AlarmDay[]): string {
-    const labels = days.map((day) => this.dayLabels[day] || day);
+    const labels = days.map((day) => this.dayLabels()[day] || day);
     if (labels.length === 1) return labels[0];
-    if (labels.length === 2) return `${labels[0]} dan ${labels[1]}`;
-    return `${labels.slice(0, -1).join(', ')}, dan ${labels[labels.length - 1]}`;
+    if (labels.length === 2) {
+      return `${labels[0]} ${this.dict().dayConjunction} ${labels[1]}`;
+    }
+    return `${labels.slice(0, -1).join(', ')}, ${this.dict().dayConjunction} ${labels[labels.length - 1]}`;
   }
 
   public getTodayDate(): string {
@@ -464,11 +457,15 @@ export class AlarmTimerComponent {
 
   private formatDateSummary(date: string): string {
     if (!date) return 'pilih tanggal';
-    return `pada ${new Intl.DateTimeFormat('id-ID', {
+    const locale = this.langService.currentLang() === 'id' ? 'id-ID' : 'en-US';
+    const formattedDate = new Intl.DateTimeFormat(locale, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
-    }).format(new Date(`${date}T00:00:00`))}`;
+    }).format(new Date(`${date}T00:00:00`));
+    return this.langService.currentLang() === 'id'
+      ? `pada ${formattedDate}`
+      : `on ${formattedDate}`;
   }
 
   async requestNotificationPermission(): Promise<void> {

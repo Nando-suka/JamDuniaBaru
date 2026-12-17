@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlarmTimerComponent } from './alarm-timer.component';
+import { LanguageService } from './languange.service';
 
 describe('AlarmTimerComponent suggestions', () => {
   let fixture: ComponentFixture<AlarmTimerComponent>;
@@ -40,5 +41,15 @@ describe('AlarmTimerComponent suggestions', () => {
 
     expect(component.alarmTime()).toBe('10:05');
     expect(component.alarmDate()).toBe('2026-01-15');
+  });
+
+  it('uses English day names and conjunctions for custom repeat days', () => {
+    TestBed.inject(LanguageService).setLanguage('en');
+    component.repeatDays.set(['mon', 'wed']);
+    component.repeatMode.set('custom');
+
+    expect(component.formatRepeatDays(['mon', 'wed'])).toBe('Monday, Wednesday');
+    expect(component.scheduleSummary()).toContain('every Monday and Wednesday');
+    expect(component.dayShortLabels().mon).toBe('Mon');
   });
 });

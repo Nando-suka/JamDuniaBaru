@@ -389,7 +389,6 @@
   justify-content: center;
   transition:
     opacity 0.2s ease,
-    transform 0.2s ease,
     background-color 0.2s ease;
   border-radius: 50%;
   width: 36px;
@@ -407,13 +406,25 @@
   opacity: 1;
 }
 
-.favorite-btn.favorited:hover {
-  transform: scale(1.1);
-}
-
 .favorite-btn svg {
   width: 20px;
   height: 20px;
+}
+
+.favorite-heart-fill {
+  fill: currentColor;
+  clip-path: inset(100% 0 0);
+  transition: clip-path 420ms ease;
+}
+
+.favorite-btn.favorited .favorite-heart-fill {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorite-heart-fill {
+    transition: none;
+  }
 }
 
 /* ========== LOADING & LOAD MORE ========== */

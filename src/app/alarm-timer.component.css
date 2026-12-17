@@ -275,6 +275,10 @@
   transition: background 0.2s ease;
 }
 
+.btn-sm svg {
+  display: block;
+}
+
 .btn-sm:hover {
   background: var(--hover-bg, #eef2f7);
 }

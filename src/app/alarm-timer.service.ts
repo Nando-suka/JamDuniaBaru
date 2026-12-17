@@ -65,9 +65,79 @@ export class AlarmTimerService {
     if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
       return cryptoObj.randomUUID();
     }
-    // Fallback for environments without crypto.randomUUID.
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
+
+  // ===== Shared validators (public so the component can reuse them) =====
+
+  /** Strict HH:mm (00:00–23:59). */
+  isValidTime(time: unknown): time is string {
+    return typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+  }
+
+  /** Strict YYYY-MM-DD, must be a real calendar date. */
+  isValidDate(date: unknown): date is string {
+    if (typeof date !== 'string') return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const [y, m, d] = date.split('-').map(Number);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    const dateObj = new Date(Date.UTC(y, m - 1, d));
+    return (
+      !Number.isNaN(dateObj.getTime()) &&
+      dateObj.getUTCFullYear() === y &&
+      dateObj.getUTCMonth() === m - 1 &&
+      dateObj.getUTCDate() === d
+    );
+  }
+
+  isValidAlarmDay(day: unknown): day is AlarmDay {
+    return typeof day === 'string' && ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].includes(day);
+  }
+
+  isValidLabel(label: unknown): label is string {
+    if (typeof label !== 'string') return false;
+    const trimmed = label.trim();
+    return trimmed.length > 0 && trimmed.length <= 60;
+  }
+
+  isValidSnooze(minutes: unknown): minutes is number {
+    return (
+      typeof minutes === 'number' &&
+      Number.isInteger(minutes) &&
+      minutes >= 1 &&
+      minutes <= 60
+    );
+  }
+
+  private validateAlarmInputs(
+    time: unknown,
+    label: unknown,
+    repeat: unknown,
+    repeatDays: unknown,
+    sound: unknown,
+    snoozeMinutes: unknown,
+    date: unknown
+  ): boolean {
+    if (!this.isValidTime(time)) return false;
+    if (!this.isValidLabel(label)) return false;
+    if (typeof repeat !== 'boolean') return false;
+    if (!Array.isArray(repeatDays) || !repeatDays.every((d) => this.isValidAlarmDay(d))) {
+      return false;
+    }
+    if (typeof sound !== 'string' || !sound.trim()) return false;
+    if (!this.isValidSnooze(snoozeMinutes)) return false;
+
+    const hasDate = date !== undefined && date !== null && date !== '';
+    if (hasDate) {
+      if (!this.isValidDate(date)) return false;
+    } else if (!repeat && repeatDays.length === 0) {
+      // One-time alarm must specify a date.
+      return false;
+    }
+    return true;
+  }
+
+  // ===== Public alarm mutation =====
 
   addAlarm(
     time: string,
@@ -78,12 +148,25 @@ export class AlarmTimerService {
     snoozeMinutes: number = 5,
     date?: string
   ): void {
+    if (!this.validateAlarmInputs(time, label, repeat, repeatDays, sound, snoozeMinutes, date)) {
+      console.warn('[AlarmTimerService] addAlarm rejected invalid input', {
+        time,
+        label,
+        repeat,
+        repeatDays,
+        sound,
+        snoozeMinutes,
+        date,
+      });
+      return;
+    }
+
     const alarm: Alarm = {
       id: this.generateId(),
       time,
-      label,
+      label: label.trim(),
       repeat,
-      repeatDays,
+      repeatDays: [...repeatDays],
       sound,
       snoozeMinutes,
       date,
@@ -105,6 +188,20 @@ export class AlarmTimerService {
     snoozeMinutes: number,
     date?: string
   ): void {
+    if (!this.validateAlarmInputs(time, label, repeat, repeatDays, sound, snoozeMinutes, date)) {
+      console.warn('[AlarmTimerService] updateAlarm rejected invalid input', {
+        id,
+        time,
+        label,
+        repeat,
+        repeatDays,
+        sound,
+        snoozeMinutes,
+        date,
+      });
+      return;
+    }
+
     if (this.alarmTimeouts.has(id)) {
       clearTimeout(this.alarmTimeouts.get(id));
       this.alarmTimeouts.delete(id);
@@ -113,7 +210,17 @@ export class AlarmTimerService {
     this.alarms.update((alarms) =>
       alarms.map((a) =>
         a.id === id
-          ? { ...a, time, label, repeat, repeatDays, sound, snoozeMinutes, date, enabled: true }
+          ? {
+              ...a,
+              time,
+              label: label.trim(),
+              repeat,
+              repeatDays: [...repeatDays],
+              sound,
+              snoozeMinutes,
+              date,
+              enabled: true,
+            }
           : a
       )
     );
@@ -160,30 +267,31 @@ export class AlarmTimerService {
     this.saveAlarmsToStorage();
   }
 
-  snoozeAlarm(id: string, minutes: number = 5): void {
+  snoozeAlarm(id: string, minutes?: number): void {
     const alarm = this.alarms().find((entry) => entry.id === id);
     if (!alarm) return;
+
+    const snoozeMinutes = this.isValidSnooze(minutes)
+      ? minutes
+      : alarm.snoozeMinutes ?? 5;
 
     if (this.alarmTimeouts.has(id)) {
       clearTimeout(this.alarmTimeouts.get(id));
       this.alarmTimeouts.delete(id);
     }
 
-    const timeoutRef = window.setTimeout(
-      () => {
-        this.alarmTimeouts.delete(id);
-        const currentAlarm = this.alarms().find((entry) => entry.id === id);
-        if (!currentAlarm?.enabled) {
-          return;
-        }
+    const timeoutRef = window.setTimeout(() => {
+      this.alarmTimeouts.delete(id);
+      const currentAlarm = this.alarms().find((entry) => entry.id === id);
+      if (!currentAlarm?.enabled) {
+        return;
+      }
 
-        this.triggerAlarm(currentAlarm);
-        if (currentAlarm.repeat || currentAlarm.repeatDays?.length) {
-          this.scheduleAlarm(currentAlarm);
-        }
-      },
-      Math.max(60000, minutes * 60 * 1000)
-    );
+      this.triggerAlarm(currentAlarm);
+      if (currentAlarm.repeat || currentAlarm.repeatDays?.length) {
+        this.scheduleAlarm(currentAlarm);
+      }
+    }, Math.max(60000, snoozeMinutes * 60 * 1000));
 
     this.alarmTimeouts.set(id, timeoutRef);
     this.saveAlarmsToStorage();
@@ -194,19 +302,34 @@ export class AlarmTimerService {
 
     const now = new Date();
     const nextAlarmTime = this.getNextAlarmTime(alarm, now);
-    const timeUntilAlarm = nextAlarmTime.getTime() - now.getTime();
 
     if (this.alarmTimeouts.has(alarm.id)) {
       clearTimeout(this.alarmTimeouts.get(alarm.id));
+      this.alarmTimeouts.delete(alarm.id);
     }
+
+    // Expired one-time alarm: do NOT schedule a clamped 1s timeout.
+    // Disable it so it cannot fire again on subsequent reloads.
+    if (!nextAlarmTime) {
+      this.alarms.update((alarms) =>
+        alarms.map((a) => (a.id === alarm.id ? { ...a, enabled: false } : a))
+      );
+      this.saveAlarmsToStorage();
+      return;
+    }
+
+    const timeUntilAlarm = nextAlarmTime.getTime() - now.getTime();
 
     const timeoutRef = window.setTimeout(
       () => {
         this.alarmTimeouts.delete(alarm.id);
         this.triggerAlarm(alarm);
 
-        if ((alarm.repeat || alarm.repeatDays?.length) && alarm.enabled) {
-          this.scheduleAlarm(alarm);
+        if (alarm.repeat || alarm.repeatDays?.length) {
+          const latest = this.alarms().find((a) => a.id === alarm.id);
+          if (latest?.enabled) {
+            this.scheduleAlarm(latest);
+          }
         }
       },
       Math.max(1000, timeUntilAlarm)
@@ -215,17 +338,22 @@ export class AlarmTimerService {
     this.alarmTimeouts.set(alarm.id, timeoutRef);
   }
 
-  private getNextAlarmTime(alarm: Alarm, now: Date): Date {
+  /**
+   * Returns the next firing time, or `null` when a one-time alarm is already in the past.
+   */
+  private getNextAlarmTime(alarm: Alarm, now: Date): Date | null {
     const [hours, minutes] = alarm.time.split(':').map(Number);
     const dayNames: AlarmDay[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     const selectedDays = alarm.repeatDays?.length ? alarm.repeatDays : alarm.repeat ? dayNames : [];
 
+    // One-time alarm with a fixed date: only schedule if the moment is still in the future.
     if (!selectedDays.length && alarm.date) {
       const candidate = new Date(`${alarm.date}T00:00:00`);
       candidate.setHours(hours, minutes, 0, 0);
-      return candidate;
+      return candidate > now ? candidate : null;
     }
 
+    // Daily or custom weekday repeat.
     if (selectedDays.length > 0) {
       for (let offset = 0; offset < 8; offset++) {
         const candidate = new Date(now);
@@ -236,8 +364,10 @@ export class AlarmTimerService {
           return candidate;
         }
       }
+      return null; // Defensive — valid repeatDays should always find a match.
     }
 
+    // Fallback: next occurrence of the time-of-day (used for "daily" repeat).
     const nextDay = new Date(now);
     nextDay.setHours(hours, minutes, 0, 0);
 
@@ -263,6 +393,7 @@ export class AlarmTimerService {
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextCtor) return;
+
     const audioContext = new AudioContextCtor();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
@@ -406,35 +537,8 @@ export class AlarmTimerService {
     }
   }
 
-  private isValidTime(time: unknown): time is string {
-    return (
-      typeof time === 'string' &&
-      /^\d{2}:\d{2}$/.test(time) &&
-      Number(time.split(':')[0]) >= 0 &&
-      Number(time.split(':')[0]) <= 23 &&
-      Number(time.split(':')[1]) >= 0 &&
-      Number(time.split(':')[1]) <= 59
-    );
-  }
-
-  private isValidDate(date: unknown): date is string {
-    if (typeof date !== 'string') return false;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-    const y = Number(date.slice(0, 4));
-    const m = Number(date.slice(5, 7));
-    const d = Number(date.slice(8, 10));
-    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
-    const dateObj = new Date(Date.UTC(y, m - 1, d));
-    return (
-      !Number.isNaN(dateObj.getTime()) &&
-      dateObj.getUTCFullYear() === y &&
-      dateObj.getUTCMonth() === m - 1 &&
-      dateObj.getUTCDate() === d
-    );
-  }
-
-  private isValidAlarmDay(day: unknown): day is AlarmDay {
-    return ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].includes(day as AlarmDay);
+  private isAlarmShape(value: unknown): value is Partial<Alarm> {
+    return typeof value === 'object' && value !== null;
   }
 
   private filterValidAlarms(alarms: unknown[]): Array<Alarm> {
@@ -454,43 +558,36 @@ export class AlarmTimerService {
 
       if (typeof id !== 'string' || id.trim().length === 0) continue;
       if (!this.isValidTime(time)) continue;
-      if (typeof label !== 'string' || label.trim().length === 0) continue;
-      if (
-        !Array.isArray(repeatDays) ||
-        !repeatDays.every((day): day is AlarmDay => this.isValidAlarmDay(day))
-      )
+      if (!this.isValidLabel(label)) continue;
+      if (typeof repeat !== 'boolean') continue;
+      if (!Array.isArray(repeatDays) || !repeatDays.every((day) => this.isValidAlarmDay(day))) {
         continue;
+      }
       if (typeof sound !== 'string') continue;
-      if (
-        typeof snoozeMinutes !== 'number' ||
-        !Number.isInteger(snoozeMinutes) ||
-        snoozeMinutes < 1 ||
-        snoozeMinutes > 60
-      )
-        continue;
+      if (!this.isValidSnooze(snoozeMinutes)) continue;
+
+      let validatedDate: string | undefined;
       if (date !== undefined && date !== null && date !== '') {
         if (!this.isValidDate(date)) continue;
-      } else if (!repeat) {
+        validatedDate = date;
+      } else if (!repeat && repeatDays.length === 0) {
+        // One-time alarm without a date is invalid.
         continue;
       }
 
       valid.push({
         id,
         time,
-        label,
+        label: label.trim(),
         repeat,
         repeatDays,
         sound,
         snoozeMinutes,
-        date: typeof date === 'string' ? date : undefined,
+        date: validatedDate,
         enabled,
       });
     }
     return valid;
-  }
-
-  private isAlarmShape(value: unknown): value is Partial<Alarm> {
-    return typeof value === 'object' && value !== null;
   }
 
   private saveAlarmsToStorage(): void {
@@ -504,13 +601,16 @@ export class AlarmTimerService {
   private loadAlarmsFromStorage(): void {
     try {
       const stored = localStorage.getItem('jam-dunia-alarms');
-
       if (!stored) return;
+
       const parsed = JSON.parse(stored);
       if (!Array.isArray(parsed)) return;
+
       const validAlarms = this.filterValidAlarms(parsed);
       this.alarms.set(validAlarms);
 
+      // `scheduleAlarm` itself will disable any expired one-time alarms (no
+      // clamped 1-second timeout is created for them).
       validAlarms.forEach((alarm) => {
         if (alarm.enabled) {
           this.scheduleAlarm(alarm);

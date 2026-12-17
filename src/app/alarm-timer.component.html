@@ -85,12 +85,21 @@
         </div>
         <div class="alarm-controls-bottom">
           <button
+            type="button"
             class="btn-sm"
             (click)="editAlarm(alarm.id)"
             title="Edit alarm"
             aria-label="Edit alarm"
           >
-            <span aria-hidden="true">✏️</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
           <button
             class="btn-sm"
@@ -280,12 +289,8 @@
         <span class="form-label">Pilih hari</span>
         <div class="day-selector">
           <label class="day-chip" *ngFor="let day of weekDays">
-            <input
-              type="checkbox"
-              [checked]="isDaySelected(day.value)"
-              (change)="onDayToggle(day.value)"
-            />
-            <span>{{ day.label }}</span>
+            <input type="checkbox" [checked]="isDaySelected(day)" (change)="onDayToggle(day)" />
+            <span>{{ dayShortLabels()[day] }}</span>
           </label>
         </div>
         <p class="field-hint" *ngIf="!hasSelectedDays()">Pilih setidaknya satu hari.</p>
