@@ -68,6 +68,21 @@ export const CITY_TIME_ZONES: Record<string, string> = {
   Suva: 'Pacific/Fiji',
   Honiara: 'Pacific/Guadalcanal',
   Papeete: 'Pacific/Tahiti',
+  'San Francisco': 'America/Los_Angeles',
+  Miami: 'America/New_York',
+  'Las Vegas': 'America/Los_Angeles',
+  Montreal: 'America/Toronto',
+  Phoenix: 'America/Phoenix',
+  Seattle: 'America/Los_Angeles',
+  Boston: 'America/New_York',
+  Portland: 'America/Los_Angeles',
+  Madrid: 'Europe/Madrid',
+  Vienna: 'Europe/Vienna',
+  Stockholm: 'Europe/Stockholm',
+  Manila: 'Asia/Manila',
+  Taipei: 'Asia/Taipei',
+  Melbourne: 'Australia/Melbourne',
+  Wellington: 'Pacific/Auckland',
 };
 
 export function getCityTimeZone(city: City): string {

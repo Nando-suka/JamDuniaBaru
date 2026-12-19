@@ -91,7 +91,9 @@ export class AlarmTimerService {
   }
 
   isValidAlarmDay(day: unknown): day is AlarmDay {
-    return typeof day === 'string' && ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].includes(day);
+    return (
+      typeof day === 'string' && ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].includes(day)
+    );
   }
 
   isValidLabel(label: unknown): label is string {
@@ -102,10 +104,7 @@ export class AlarmTimerService {
 
   isValidSnooze(minutes: unknown): minutes is number {
     return (
-      typeof minutes === 'number' &&
-      Number.isInteger(minutes) &&
-      minutes >= 1 &&
-      minutes <= 60
+      typeof minutes === 'number' && Number.isInteger(minutes) && minutes >= 1 && minutes <= 60
     );
   }
 
@@ -271,27 +270,28 @@ export class AlarmTimerService {
     const alarm = this.alarms().find((entry) => entry.id === id);
     if (!alarm) return;
 
-    const snoozeMinutes = this.isValidSnooze(minutes)
-      ? minutes
-      : alarm.snoozeMinutes ?? 5;
+    const snoozeMinutes = this.isValidSnooze(minutes) ? minutes : (alarm.snoozeMinutes ?? 5);
 
     if (this.alarmTimeouts.has(id)) {
       clearTimeout(this.alarmTimeouts.get(id));
       this.alarmTimeouts.delete(id);
     }
 
-    const timeoutRef = window.setTimeout(() => {
-      this.alarmTimeouts.delete(id);
-      const currentAlarm = this.alarms().find((entry) => entry.id === id);
-      if (!currentAlarm?.enabled) {
-        return;
-      }
+    const timeoutRef = window.setTimeout(
+      () => {
+        this.alarmTimeouts.delete(id);
+        const currentAlarm = this.alarms().find((entry) => entry.id === id);
+        if (!currentAlarm?.enabled) {
+          return;
+        }
 
-      this.triggerAlarm(currentAlarm);
-      if (currentAlarm.repeat || currentAlarm.repeatDays?.length) {
-        this.scheduleAlarm(currentAlarm);
-      }
-    }, Math.max(60000, snoozeMinutes * 60 * 1000));
+        this.triggerAlarm(currentAlarm);
+        if (currentAlarm.repeat || currentAlarm.repeatDays?.length) {
+          this.scheduleAlarm(currentAlarm);
+        }
+      },
+      Math.max(60000, snoozeMinutes * 60 * 1000)
+    );
 
     this.alarmTimeouts.set(id, timeoutRef);
     this.saveAlarmsToStorage();

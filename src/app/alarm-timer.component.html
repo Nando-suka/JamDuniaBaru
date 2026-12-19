@@ -160,6 +160,10 @@
     <div class="timer-placeholder" *ngIf="!activeTimer()">
       <p>Tidak ada timer aktif. Set timer baru untuk memulai countdown!</p>
     </div>
+
+    <div class="timer-queue-notice" *ngIf="activeTimers().length > 1">
+      {{ dict().timerQueueWaiting }}
+    </div>
   </div>
 </div>
 

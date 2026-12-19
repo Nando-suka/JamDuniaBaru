@@ -102,6 +102,7 @@ export const translations = {
     timerNameTooLong: 'Nama timer maksimal 60 karakter.',
     timerDurationRequired: 'Durasi timer harus lebih dari 0 detik.',
     timerInputInvalid: 'Masukkan jam, menit, dan detik yang valid.',
+    timerQueueWaiting: 'Menunggu antrian countdown . . .',
   },
   en: {
     title: 'Modern World Clock',
@@ -201,6 +202,7 @@ export const translations = {
     timerNameTooLong: 'Timer name must be at most 60 characters.',
     timerDurationRequired: 'Timer duration must be greater than 0 seconds.',
     timerInputInvalid: 'Enter valid hours, minutes, and seconds.',
+    timerQueueWaiting: 'Waiting for queued countdown . . .',
   },
 };
 

@@ -587,6 +587,20 @@
   font-weight: 600;
 }
 
+/* Countdown queue waiting notice: shown when more than one timer is active. */
+.timer-queue-notice {
+  background: var(--primary-color, #007bff);
+  color: #fff;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;

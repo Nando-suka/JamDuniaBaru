@@ -219,6 +219,21 @@ export class ClockFacade {
     { name: 'Suva', lat: -18.1416, lon: 178.4419 }, // Fiji (ibukota)
     { name: 'Honiara', lat: -9.4319, lon: 159.9554 }, // Kep. Solomon
     { name: 'Papeete', lat: -17.5516, lon: -149.5585 }, // Polinesia Prancis (UTC-10)
+    { name: 'San Francisco', lat: 37.7749, lon: -122.4194 }, // Amerika Tengah
+    { name: 'Miami', lat: 25.7617, lon: -80.1918 }, // Amerika Tengah
+    { name: 'Las Vegas', lat: 36.1699, lon: -115.1398 }, // Amerika Barat Daya
+    { name: 'Montreal', lat: 45.5017, lon: -73.5673 }, // Kanada
+    { name: 'Phoenix', lat: 33.4484, lon: -112.074 }, // Arizona
+    { name: 'Seattle', lat: 47.6062, lon: -122.3321 }, // Amerika Barat
+    { name: 'Boston', lat: 42.3601, lon: -71.0589 }, // Amerika Timur
+    { name: 'Portland', lat: 45.5152, lon: -122.6784 }, // Amerika Barat
+    { name: 'Madrid', lat: 40.4168, lon: -3.7038 }, // Eropa
+    { name: 'Vienna', lat: 48.2082, lon: 16.3738 }, // Eropa
+    { name: 'Stockholm', lat: 59.3293, lon: 18.0686 }, // Eropa
+    { name: 'Manila', lat: 14.5995, lon: 120.9842 }, // Asia
+    { name: 'Taipei', lat: 25.033, lon: 121.5654 }, // Asia
+    { name: 'Melbourne', lat: -37.8136, lon: 144.9631 }, // Australia
+    { name: 'Wellington', lat: -41.2865, lon: 174.7762 }, // Selandia Baru
   ].map((city) => ({ ...city, timeZone: getCityTimeZone(city) }));
 
   // ===== COMPUTED =====
