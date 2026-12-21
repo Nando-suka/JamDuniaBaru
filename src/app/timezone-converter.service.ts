@@ -28,7 +28,7 @@ export class TimezoneConverterService {
   }
 
   // Computed: hasil konversi waktu
-  convertedResult = computed(() => {
+  convertedResult = computed<TimeConversion | null>(() => {
     const from = this.selectedFromCity();
     const to = this.selectedToCity();
 
@@ -55,7 +55,7 @@ export class TimezoneConverterService {
       sourceTime: sourceDate,
       convertedTime: sourceDate,
       offsetDifference,
-    } as TimeConversion;
+    };
   });
 
   /**
@@ -133,7 +133,7 @@ export class TimezoneConverterService {
   private createDateFromInputs(timeZone: string): Date | null {
     const timeValue = this.inputTime();
     const dateValue = this.inputDate();
-    const timeMatch = /^(\d{1,2}):(\d{2})$/.exec(timeValue);
+    const timeMatch = /^(\d{2}):(\d{2})$/.exec(timeValue);
 
     if (!timeMatch || !this.isValidDate(dateValue)) {
       return null;

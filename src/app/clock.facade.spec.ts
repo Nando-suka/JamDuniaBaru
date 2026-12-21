@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ClockFacade, ClockViewPreferencesService } from './clock.facade';
+import { ClockFacade, ClockPaginationService, ClockViewPreferencesService } from './clock.facade';
 
 describe('ClockViewPreferencesService animation resets', () => {
   let service: ClockViewPreferencesService;
@@ -61,6 +61,85 @@ describe('ClockViewPreferencesService animation resets', () => {
   });
 });
 
+describe('ClockPaginationService pagination', () => {
+  let service: ClockPaginationService;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    service = new ClockPaginationService();
+  });
+
+  afterEach(() => {
+    service.cancelPending();
+    vi.useRealTimers();
+  });
+
+  it('loadMore sets loading and increments items after the timer fires', () => {
+    expect(service.itemsToShow()).toBe(12);
+    expect(service.isLoading()).toBe(false);
+
+    service.loadMore();
+
+    expect(service.isLoading()).toBe(true);
+    expect(service.itemsToShow()).toBe(12);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(service.itemsToShow()).toBe(24);
+    expect(service.isLoading()).toBe(false);
+  });
+
+  it('ignores overlapping load calls while a load is pending', () => {
+    service.loadMore();
+    service.loadMore();
+    service.loadMore();
+
+    vi.advanceTimersByTime(1000);
+
+    expect(service.itemsToShow()).toBe(24);
+    expect(service.isLoading()).toBe(false);
+  });
+
+  it('reset cancels a pending load and restores the initial count', () => {
+    service.loadMore();
+    vi.advanceTimersByTime(500);
+
+    service.reset();
+
+    expect(service.isLoading()).toBe(false);
+    expect(service.itemsToShow()).toBe(12);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(service.itemsToShow()).toBe(12);
+    expect(service.isLoading()).toBe(false);
+  });
+
+  it('cancelPending cancels the timer and clears the loading flag', () => {
+    service.loadMore();
+    vi.advanceTimersByTime(500);
+
+    service.cancelPending();
+
+    expect(service.isLoading()).toBe(false);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(service.itemsToShow()).toBe(12);
+    expect(service.isLoading()).toBe(false);
+  });
+
+  it('a canceled load allows a subsequent load to complete', () => {
+    service.loadMore();
+    service.cancelPending();
+
+    service.loadMore();
+    vi.advanceTimersByTime(1000);
+
+    expect(service.itemsToShow()).toBe(24);
+    expect(service.isLoading()).toBe(false);
+  });
+});
 describe('ClockFacade locations', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', {
