@@ -2,9 +2,12 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { SearchService, City, getCityTimeZone } from './search.service';
 import { FavoritesService } from './favorites.service';
 
+export const PAGE_SIZE = 12;
+export const INITIAL_PAGE_SIZE = 12;
+
 @Injectable({ providedIn: 'root' })
 export class ClockPaginationService {
-  readonly itemsToShow = signal(12);
+  readonly itemsToShow = signal(INITIAL_PAGE_SIZE);
   readonly isLoading = signal(false);
   private loadMoreTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -16,14 +19,14 @@ export class ClockPaginationService {
     this.isLoading.set(true);
     this.loadMoreTimeout = setTimeout(() => {
       this.loadMoreTimeout = null;
-      this.itemsToShow.update((v) => v + 12);
+      this.itemsToShow.update((v) => v + PAGE_SIZE);
       this.isLoading.set(false);
     }, 1000);
   }
 
   reset(): void {
     this.cancelPending();
-    this.itemsToShow.set(12);
+    this.itemsToShow.set(INITIAL_PAGE_SIZE);
   }
 
   /** Cancel any in-flight load and clear the loading flag (e.g. on component destroy). */

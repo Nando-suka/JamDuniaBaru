@@ -1,5 +1,9 @@
 import { Injectable, signal } from '@angular/core';
-import { City } from './search.service';
+import { City, CITY_TIME_ZONES, getCityTimeZone } from './search.service';
+
+// Known application city names: the CITY_TIME_ZONES keys cover the
+// canonical facade location list.
+const KNOWN_CITY_NAMES: ReadonlySet<string> = new Set(Object.keys(CITY_TIME_ZONES));
 
 @Injectable({
   providedIn: 'root',
@@ -25,14 +29,7 @@ export class FavoritesService {
       if (!Array.isArray(parsed)) return [];
       return parsed.flatMap((entry) => {
         if (!this.isValidCity(entry)) return [];
-        return [
-          {
-            name: entry.name,
-            lat: entry.lat,
-            lon: entry.lon,
-            ...(typeof entry.timeZone === 'string' ? { timeZone: entry.timeZone } : {}),
-          },
-        ];
+        return [this.toCanonicalCity(entry)];
       });
     } catch (error) {
       console.error('Error loading favorites from storage:', error);
@@ -46,11 +43,27 @@ export class FavoritesService {
     return (
       typeof candidate.name === 'string' &&
       candidate.name.trim().length > 0 &&
+      KNOWN_CITY_NAMES.has(candidate.name) &&
       typeof candidate.lat === 'number' &&
       Number.isFinite(candidate.lat) &&
       typeof candidate.lon === 'number' &&
       Number.isFinite(candidate.lon)
     );
+  }
+
+  /**
+   * Canonicalize a favorite by city name. The persisted timeZone is
+   * untrusted; the canonical zone comes from CITY_TIME_ZONES.
+   */
+  private toCanonicalCity(entry: City): City {
+    return {
+      name: entry.name,
+      lat: entry.lat,
+      lon: entry.lon,
+      timeZone:
+        CITY_TIME_ZONES[entry.name] ??
+        getCityTimeZone({ name: entry.name, lat: entry.lat, lon: entry.lon }),
+    };
   }
 
   /**
@@ -75,8 +88,8 @@ export class FavoritesService {
    * Add city ke favorites
    */
   addFavorite(city: City): void {
-    if (!this.isFavorite(city)) {
-      const updated = [...this.favoritesList(), city];
+    if (!this.isFavorite(city) && this.isValidCity(city)) {
+      const updated = [...this.favoritesList(), this.toCanonicalCity(city)];
       this.favoritesList.set(updated);
       this.saveFavoritesToStorage(updated);
     }
