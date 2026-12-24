@@ -59,6 +59,29 @@ describe('ClockViewPreferencesService animation resets', () => {
     vi.advanceTimersByTime(500);
     expect(service.recentlyAdded()).toBeNull();
   });
+
+  it('clears active animation states when timers are canceled', () => {
+    service.triggerAddAnimation('Tokyo');
+    service.triggerRemoveAnimation('Paris');
+    service.triggerThemeAnimation();
+
+    service.cancelTimers();
+
+    expect(service.recentlyAdded()).toBeNull();
+    expect(service.recentlyRemoved()).toBeNull();
+    expect(service.recentlyToggledTheme()).toBe(false);
+
+    vi.advanceTimersByTime(1000);
+    expect(service.recentlyAdded()).toBeNull();
+    expect(service.recentlyRemoved()).toBeNull();
+    expect(service.recentlyToggledTheme()).toBe(false);
+  });
+
+  it('exposes animation state as read-only signals', () => {
+    expect('set' in service.recentlyAdded).toBe(false);
+    expect('update' in service.recentlyAdded).toBe(false);
+    expect('set' in service.recentlyToggledTheme).toBe(false);
+  });
 });
 
 describe('ClockPaginationService pagination', () => {
@@ -139,6 +162,12 @@ describe('ClockPaginationService pagination', () => {
     expect(service.itemsToShow()).toBe(24);
     expect(service.isLoading()).toBe(false);
   });
+
+  it('exposes pagination state as read-only signals', () => {
+    expect('set' in service.itemsToShow).toBe(false);
+    expect('update' in service.itemsToShow).toBe(false);
+    expect('set' in service.isLoading).toBe(false);
+  });
 });
 describe('ClockFacade locations', () => {
   beforeEach(() => {
@@ -177,5 +206,26 @@ describe('ClockFacade locations', () => {
       timeZone: originalTimeZone,
     });
     expect(facade.filteredLocations()[0]?.timeZone).toBe('Pacific/Honolulu');
+  });
+
+  it('exposes favorites filter state as read-only and changes it through actions', () => {
+    const facade = TestBed.inject(ClockFacade);
+
+    expect('set' in facade.showFavoritesOnly).toBe(false);
+    expect('update' in facade.showFavoritesOnly).toBe(false);
+
+    facade.toggleFavoritesOnly();
+    expect(facade.showFavoritesOnly()).toBe(true);
+
+    facade.showAllCities();
+    expect(facade.showFavoritesOnly()).toBe(false);
+  });
+
+  it('exposes facade view state as read-only signals', () => {
+    const facade = TestBed.inject(ClockFacade);
+
+    expect('set' in facade.viewMode).toBe(false);
+    expect('set' in facade.animationEnabled).toBe(false);
+    expect('set' in facade.recentlyAdded).toBe(false);
   });
 });

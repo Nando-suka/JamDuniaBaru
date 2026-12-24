@@ -328,8 +328,7 @@ export class App implements OnInit, OnDestroy {
   }
 
   showAllCities(): void {
-    this.facade.showFavoritesOnly.set(false);
-    this.facade.resetPagination();
+    this.facade.showAllCities();
   }
 
   cycleViewMode(): void {

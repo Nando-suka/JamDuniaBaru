@@ -223,7 +223,7 @@ describe('App', () => {
 
   it('should offer a show-all action when favorites are empty', async () => {
     const app = fixture.componentInstance;
-    app.facade.showFavoritesOnly.set(true);
+    app.facade.toggleFavoritesOnly();
     fixture.detectChanges();
     await fixture.whenStable();
 

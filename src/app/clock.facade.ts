@@ -7,8 +7,10 @@ export const INITIAL_PAGE_SIZE = 12;
 
 @Injectable({ providedIn: 'root' })
 export class ClockPaginationService {
-  readonly itemsToShow = signal(INITIAL_PAGE_SIZE);
-  readonly isLoading = signal(false);
+  private readonly _itemsToShow = signal(INITIAL_PAGE_SIZE);
+  readonly itemsToShow = this._itemsToShow.asReadonly();
+  private readonly _isLoading = signal(false);
+  readonly isLoading = this._isLoading.asReadonly();
   private loadMoreTimeout: ReturnType<typeof setTimeout> | null = null;
 
   loadMore(): void {
@@ -16,17 +18,17 @@ export class ClockPaginationService {
     if (this.loadMoreTimeout !== null) {
       return;
     }
-    this.isLoading.set(true);
+    this._isLoading.set(true);
     this.loadMoreTimeout = setTimeout(() => {
       this.loadMoreTimeout = null;
-      this.itemsToShow.update((v) => v + PAGE_SIZE);
-      this.isLoading.set(false);
+      this._itemsToShow.update((v) => v + PAGE_SIZE);
+      this._isLoading.set(false);
     }, 1000);
   }
 
   reset(): void {
     this.cancelPending();
-    this.itemsToShow.set(INITIAL_PAGE_SIZE);
+    this._itemsToShow.set(INITIAL_PAGE_SIZE);
   }
 
   /** Cancel any in-flight load and clear the loading flag (e.g. on component destroy). */
@@ -35,7 +37,7 @@ export class ClockPaginationService {
       clearTimeout(this.loadMoreTimeout);
       this.loadMoreTimeout = null;
     }
-    this.isLoading.set(false);
+    this._isLoading.set(false);
   }
 }
 
@@ -43,58 +45,63 @@ export class ClockPaginationService {
 export class ClockViewPreferencesService {
   private readonly STORAGE_KEY = 'jam-dunia-view-mode';
 
-  readonly viewMode = signal<'list' | 'grid' | 'compact'>('list');
-  readonly animationEnabled = signal(true);
-  readonly recentlyAdded = signal<string | null>(null);
-  readonly recentlyRemoved = signal<string | null>(null);
-  readonly recentlyToggledTheme = signal(false);
+  private readonly _viewMode = signal<'list' | 'grid' | 'compact'>('list');
+  readonly viewMode = this._viewMode.asReadonly();
+  private readonly _animationEnabled = signal(true);
+  readonly animationEnabled = this._animationEnabled.asReadonly();
+  private readonly _recentlyAdded = signal<string | null>(null);
+  readonly recentlyAdded = this._recentlyAdded.asReadonly();
+  private readonly _recentlyRemoved = signal<string | null>(null);
+  readonly recentlyRemoved = this._recentlyRemoved.asReadonly();
+  private readonly _recentlyToggledTheme = signal(false);
+  readonly recentlyToggledTheme = this._recentlyToggledTheme.asReadonly();
   private recentlyAddedTimeout: ReturnType<typeof setTimeout> | null = null;
   private recentlyRemovedTimeout: ReturnType<typeof setTimeout> | null = null;
   private recentlyToggledThemeTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    this.viewMode.set(this.getStoredViewMode());
+    this._viewMode.set(this.getStoredViewMode());
   }
 
   setViewMode(mode: 'list' | 'grid' | 'compact'): void {
-    this.viewMode.set(mode);
+    this._viewMode.set(mode);
     this.saveViewModeToStorage(mode);
   }
 
   toggleAnimation(): void {
-    this.animationEnabled.update((v) => !v);
+    this._animationEnabled.update((v) => !v);
   }
 
   triggerAddAnimation(cityName: string): void {
-    this.recentlyAdded.set(cityName);
+    this._recentlyAdded.set(cityName);
     if (this.recentlyAddedTimeout !== null) {
       clearTimeout(this.recentlyAddedTimeout);
     }
     this.recentlyAddedTimeout = setTimeout(() => {
       this.recentlyAddedTimeout = null;
-      this.recentlyAdded.set(null);
+      this._recentlyAdded.set(null);
     }, 1000);
   }
 
   triggerRemoveAnimation(cityName: string): void {
-    this.recentlyRemoved.set(cityName);
+    this._recentlyRemoved.set(cityName);
     if (this.recentlyRemovedTimeout !== null) {
       clearTimeout(this.recentlyRemovedTimeout);
     }
     this.recentlyRemovedTimeout = setTimeout(() => {
       this.recentlyRemovedTimeout = null;
-      this.recentlyRemoved.set(null);
+      this._recentlyRemoved.set(null);
     }, 1000);
   }
 
   triggerThemeAnimation(): void {
-    this.recentlyToggledTheme.set(true);
+    this._recentlyToggledTheme.set(true);
     if (this.recentlyToggledThemeTimeout !== null) {
       clearTimeout(this.recentlyToggledThemeTimeout);
     }
     this.recentlyToggledThemeTimeout = setTimeout(() => {
       this.recentlyToggledThemeTimeout = null;
-      this.recentlyToggledTheme.set(false);
+      this._recentlyToggledTheme.set(false);
     }, 500);
   }
 
@@ -104,14 +111,17 @@ export class ClockViewPreferencesService {
       clearTimeout(this.recentlyAddedTimeout);
       this.recentlyAddedTimeout = null;
     }
+    this._recentlyAdded.set(null);
     if (this.recentlyRemovedTimeout !== null) {
       clearTimeout(this.recentlyRemovedTimeout);
       this.recentlyRemovedTimeout = null;
     }
+    this._recentlyRemoved.set(null);
     if (this.recentlyToggledThemeTimeout !== null) {
       clearTimeout(this.recentlyToggledThemeTimeout);
       this.recentlyToggledThemeTimeout = null;
     }
+    this._recentlyToggledTheme.set(false);
   }
 
   private saveViewModeToStorage(mode: 'list' | 'grid' | 'compact'): void {
@@ -145,7 +155,8 @@ export class ClockFacade {
   // ===== STATE (delegated for compatibility) =====
   readonly itemsToShow = this.pagination.itemsToShow;
   readonly isLoading = this.pagination.isLoading;
-  readonly showFavoritesOnly = signal(false);
+  private readonly _showFavoritesOnly = signal(false);
+  readonly showFavoritesOnly = this._showFavoritesOnly.asReadonly();
 
   // ===== VIEW MODE STATE =====
   readonly viewMode = this.viewPrefs.viewMode;
@@ -269,9 +280,14 @@ export class ClockFacade {
   }
 
   toggleFavoritesOnly() {
-    this.showFavoritesOnly.update((v) => !v);
+    this._showFavoritesOnly.update((v) => !v);
     this.pagination.reset();
     this.searchService.clearSearch();
+  }
+
+  showAllCities(): void {
+    this._showFavoritesOnly.set(false);
+    this.pagination.reset();
   }
 
   resetPagination() {
