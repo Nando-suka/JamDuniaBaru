@@ -2,8 +2,11 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { SearchService, City, getCityTimeZone } from './search.service';
 import { FavoritesService } from './favorites.service';
 
+/** Number of items shown per incremental page. */
 export const PAGE_SIZE = 12;
-export const INITIAL_PAGE_SIZE = 12;
+
+/** Number of items shown on a fresh load (used to initialize and reset pagination). */
+export const INITIAL_PAGE_SIZE = PAGE_SIZE;
 
 @Injectable({ providedIn: 'root' })
 export class ClockPaginationService {

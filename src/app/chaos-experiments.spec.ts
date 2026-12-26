@@ -150,6 +150,25 @@ describe('EXP-02 corrupt persisted state', () => {
     expect(favorites.getFavorites()[0]).toMatchObject({ name: 'Jakarta' });
   });
 
+  it('drops unknown persisted favorites and restores the canonical timezone for known cities', () => {
+    vi.stubGlobal(
+      'localStorage',
+      mapStorage({
+        'jam-dunia-favorites': JSON.stringify([
+          { ...jakarta, timeZone: 'America/New_York' },
+          { name: 'Atlantis', lat: 0, lon: 0, timeZone: 'UTC' },
+        ]),
+      })
+    );
+
+    const favorites = new FavoritesService();
+
+    expect(favorites.getFavoritesCount()).toBe(1);
+    expect(favorites.getFavorites()).toEqual([
+      { name: 'Jakarta', lat: -6.2088, lon: 106.8456, timeZone: 'Asia/Jakarta' },
+    ]);
+  });
+
   it('hypothesis: unparsable favorites JSON falls back to an empty list', () => {
     vi.stubGlobal('localStorage', mapStorage({ 'jam-dunia-favorites': '{oops' }));
 

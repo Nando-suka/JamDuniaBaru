@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ClockFacade, ClockPaginationService, ClockViewPreferencesService } from './clock.facade';
+import {
+  ClockFacade,
+  ClockPaginationService,
+  ClockViewPreferencesService,
+  INITIAL_PAGE_SIZE,
+  PAGE_SIZE,
+} from './clock.facade';
 
 describe('ClockViewPreferencesService animation resets', () => {
   let service: ClockViewPreferencesService;
@@ -98,17 +104,17 @@ describe('ClockPaginationService pagination', () => {
   });
 
   it('loadMore sets loading and increments items after the timer fires', () => {
-    expect(service.itemsToShow()).toBe(12);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE);
     expect(service.isLoading()).toBe(false);
 
     service.loadMore();
 
     expect(service.isLoading()).toBe(true);
-    expect(service.itemsToShow()).toBe(12);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE);
 
     vi.advanceTimersByTime(1000);
 
-    expect(service.itemsToShow()).toBe(24);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE + PAGE_SIZE);
     expect(service.isLoading()).toBe(false);
   });
 
@@ -119,7 +125,7 @@ describe('ClockPaginationService pagination', () => {
 
     vi.advanceTimersByTime(1000);
 
-    expect(service.itemsToShow()).toBe(24);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE + PAGE_SIZE);
     expect(service.isLoading()).toBe(false);
   });
 
@@ -130,11 +136,11 @@ describe('ClockPaginationService pagination', () => {
     service.reset();
 
     expect(service.isLoading()).toBe(false);
-    expect(service.itemsToShow()).toBe(12);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE);
 
     vi.advanceTimersByTime(1000);
 
-    expect(service.itemsToShow()).toBe(12);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE);
     expect(service.isLoading()).toBe(false);
   });
 
@@ -148,7 +154,7 @@ describe('ClockPaginationService pagination', () => {
 
     vi.advanceTimersByTime(1000);
 
-    expect(service.itemsToShow()).toBe(12);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE);
     expect(service.isLoading()).toBe(false);
   });
 
@@ -159,7 +165,7 @@ describe('ClockPaginationService pagination', () => {
     service.loadMore();
     vi.advanceTimersByTime(1000);
 
-    expect(service.itemsToShow()).toBe(24);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE + PAGE_SIZE);
     expect(service.isLoading()).toBe(false);
   });
 
