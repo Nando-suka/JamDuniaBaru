@@ -129,6 +129,19 @@ describe('ClockPaginationService pagination', () => {
     expect(service.isLoading()).toBe(false);
   });
 
+  it('increments one page for each successive completed load', () => {
+    service.loadMore();
+    vi.advanceTimersByTime(1000);
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE + PAGE_SIZE);
+
+    service.loadMore();
+    expect(service.isLoading()).toBe(true);
+    vi.advanceTimersByTime(1000);
+
+    expect(service.itemsToShow()).toBe(INITIAL_PAGE_SIZE + PAGE_SIZE * 2);
+    expect(service.isLoading()).toBe(false);
+  });
+
   it('reset cancels a pending load and restores the initial count', () => {
     service.loadMore();
     vi.advanceTimersByTime(500);
