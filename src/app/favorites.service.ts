@@ -27,8 +27,11 @@ export class FavoritesService {
       // Persisted data is untrusted: discard anything that is not a
       // well-formed city list instead of letting it corrupt rendering.
       if (!Array.isArray(parsed)) return [];
+      const seenNames = new Set<string>();
       return parsed.flatMap((entry) => {
         if (!this.isValidCity(entry)) return [];
+        if (seenNames.has(entry.name)) return [];
+        seenNames.add(entry.name);
         return [this.toCanonicalCity(entry)];
       });
     } catch (error) {
@@ -46,8 +49,12 @@ export class FavoritesService {
       KNOWN_CITY_NAMES.has(candidate.name) &&
       typeof candidate.lat === 'number' &&
       Number.isFinite(candidate.lat) &&
+      candidate.lat >= -90 &&
+      candidate.lat <= 90 &&
       typeof candidate.lon === 'number' &&
-      Number.isFinite(candidate.lon)
+      Number.isFinite(candidate.lon) &&
+      candidate.lon >= -180 &&
+      candidate.lon <= 180
     );
   }
 
@@ -119,7 +126,7 @@ export class FavoritesService {
    * Get all favorites
    */
   getFavorites(): City[] {
-    return this.favoritesList();
+    return this.favoritesList().map((city) => ({ ...city }));
   }
 
   /**

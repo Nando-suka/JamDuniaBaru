@@ -169,6 +169,37 @@ describe('EXP-02 corrupt persisted state', () => {
     ]);
   });
 
+  it('deduplicates persisted favorites and rejects coordinates outside valid ranges', () => {
+    vi.stubGlobal(
+      'localStorage',
+      mapStorage({
+        'jam-dunia-favorites': JSON.stringify([
+          jakarta,
+          jakarta,
+          { name: 'Paris', lat: 91, lon: 2.3522 },
+        ]),
+      })
+    );
+
+    const favorites = new FavoritesService();
+
+    expect(favorites.getFavoritesCount()).toBe(1);
+    expect(favorites.getFavorites()).toEqual([
+      { name: 'Jakarta', lat: -6.2088, lon: 106.8456, timeZone: 'Asia/Jakarta' },
+    ]);
+  });
+
+  it('returns copies of favorite cities so callers cannot mutate signal state', () => {
+    vi.stubGlobal('localStorage', mapStorage());
+    const favorites = new FavoritesService();
+    favorites.addFavorite(jakarta);
+
+    const returned = favorites.getFavorites();
+    returned[0].name = 'Changed';
+
+    expect(favorites.getFavorites()[0].name).toBe('Jakarta');
+  });
+
   it('hypothesis: unparsable favorites JSON falls back to an empty list', () => {
     vi.stubGlobal('localStorage', mapStorage({ 'jam-dunia-favorites': '{oops' }));
 
